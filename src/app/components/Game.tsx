@@ -156,37 +156,16 @@ function outlinePoints(country: Country): string {
   return OUTLINES[country].map(([lat, lon]) => projectMain(lat, lon).join(",")).join(" ");
 }
 
-/* Display positions only: close pins (above all in Switzerland) are
-   nudged apart so the single map stays calm. Game coordinates in
-   REGIONS — and with them distance/direction feedback — are unchanged. */
+/* Pins sit on the geographic centre of each region (REGIONS in game.ts).
+   Only four display nudges remain, where the true centre would overlap a
+   neighbour pin or sit exactly on the simplified outline: Basel and
+   Schaffhausen on the border line, Appenzell inside St. Gallen. Game
+   coordinates — and with them distance/direction feedback — are unchanged. */
 const PIN_POSITIONS: Record<string, LatLon> = {
-  berlin: [52.62, 13.62],
-  brandenburg: [52.22, 12.72],
-  westfalen: [52.08, 7.58],
-  ruhrgebiet: [51.45, 7.05],
-  "rheinland-koeln": [50.78, 6.72],
-  saarland: [49.38, 7.08],
-  pfalz: [49.45, 7.98],
-  baden: [48.52, 8.02],
-  schwaben: [48.32, 9.78],
-  basel: [47.5, 7.48],
-  solothurn: [47.2, 7.52],
-  aargau: [47.47, 8.02],
-  zuerich: [47.33, 8.64],
-  schaffhausen: [47.6, 8.7],
-  thurgau: [47.64, 9.18],
-  "st-gallen": [47.12, 9.32],
-  appenzell: [47.47, 9.58],
-  glarus: [46.93, 9.02],
-  luzern: [47.0, 8.22],
-  bern: [46.86, 7.36],
-  wallis: [46.16, 7.62],
-  graubuenden: [46.6, 9.68],
-  vorarlberg: [47.22, 9.92],
-  wien: [48.3, 16.52],
-  niederoesterreich: [48.34, 15.42],
-  burgenland: [47.32, 16.68],
-  salzburg: [47.68, 13.28],
+  basel: [47.52, 7.63],
+  schaffhausen: [47.64, 8.6],
+  "st-gallen": [47.15, 9.22],
+  appenzell: [47.4, 9.48],
 };
 
 interface MapProps {
@@ -306,6 +285,7 @@ export default function Game() {
 
   const [guesses, setGuesses] = useState<string[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
+  const [regionsOpen, setRegionsOpen] = useState(false);
   const [stats, setStats] = useState<Stats>({ played: 0, won: 0, streak: 0, bestStreak: 0, lastDay: 0 });
   const [toast, setToast] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -510,7 +490,7 @@ export default function Game() {
             {playing ? "⏸ Stopp" : "🔊 Anhören"}
           </button>
         </div>
-        <p className="prompt">Wo sagt man dieses Wort? Wähle eine Region auf der Karte oder in der Liste.</p>
+        <p className="prompt">Wo sagt man dieses Wort? Tippe eine Region auf der Karte an.</p>
         {challenge && mode === "daily" && (
           <div className="challenge-banner">
             ⚔️ Freundes-Challenge: Schaffe es in weniger als {challenge.attempts}{" "}
@@ -554,38 +534,45 @@ export default function Game() {
           <section className="card map-card" aria-label="DACH-Karte">
             <div className="map-title">Karte — Region antippen</div>
             <AtlasMap guesses={guesses} selected={selected} onSelect={setSelected} />
-            <div className="map-legend" aria-hidden="true">
-              {COUNTRY_ORDER.map((c) => (
-                <span key={c}><span className="guess-dot" style={{ background: COUNTRY_COLOR[c], display: "inline-block", marginRight: 6 }} />{COUNTRY_NAMES[c]}</span>
-              ))}
-              <span className="map-legend-count">37 Regionen</span>
-            </div>
-            {selected && <div className="map-selected" role="status">Ausgewählt: <b>{regionById(selected).name}</b></div>}
           </section>
 
-          <div className="region-groups">
-            {COUNTRY_ORDER.map((country) => (
-              <div key={country} className="region-group">
-                <h3>
-                  <span className="guess-dot" style={{ background: COUNTRY_COLOR[country], display: "inline-block", marginRight: 8 }} />
-                  {COUNTRY_NAMES[country]}
-                </h3>
-                <div className="chips">
-                  {REGIONS.filter((r) => r.country === country).map((region) => (
-                    <button
-                      key={region.id}
-                      type="button"
-                      className={`chip${selected === region.id ? " selected" : ""}`}
-                      disabled={guesses.includes(region.id)}
-                      onClick={() => setSelected(region.id)}
-                      aria-pressed={selected === region.id}
-                    >
-                      {region.name}
-                    </button>
-                  ))}
-                </div>
+          <div className="region-dropdown">
+            <button
+              type="button"
+              className="region-dropdown-toggle"
+              aria-expanded={regionsOpen}
+              aria-controls="region-list"
+              onClick={() => setRegionsOpen((open) => !open)}
+            >
+              <span>Alle Regionen</span>
+              <span className={`region-dropdown-chevron${regionsOpen ? " open" : ""}`} aria-hidden="true">▾</span>
+            </button>
+            {regionsOpen && (
+              <div className="region-groups" id="region-list">
+                {COUNTRY_ORDER.map((country) => (
+                  <div key={country} className="region-group">
+                    <h3>
+                      <span className="guess-dot" style={{ background: COUNTRY_COLOR[country], display: "inline-block", marginRight: 8 }} />
+                      {COUNTRY_NAMES[country]}
+                    </h3>
+                    <div className="chips">
+                      {REGIONS.filter((r) => r.country === country).map((region) => (
+                        <button
+                          key={region.id}
+                          type="button"
+                          className={`chip${selected === region.id ? " selected" : ""}`}
+                          disabled={guesses.includes(region.id)}
+                          onClick={() => setSelected(region.id)}
+                          aria-pressed={selected === region.id}
+                        >
+                          {region.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
           </div>
 
           <div className="guess-bar">

@@ -501,9 +501,6 @@ button {
 }
 
 
-
-
-
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
@@ -538,32 +535,6 @@ button {
   font-size: 11px;
 }
 
-
-
-
-
-
-
-
-[data-theme="dark"] 
-
-[data-theme="dark"] 
-.map-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  justify-content: center;
-  align-items: center;
-  padding: 6px 4px 2px;
-  font-size: 13px;
-  color: var(--ink-muted);
-}
-
-.map-legend-count {
-  font-family: Georgia, serif;
-  font-style: italic;
-  color: var(--gold);
-}
 
 /* --- One DACH map: quiet country surfaces + small pins --- */
 .map-wrap {
@@ -632,13 +603,45 @@ button {
   fill: var(--paper-card);
 }
 
-.map-selected {
-  text-align: center;
-  font-size: 14px;
-  color: var(--ink-muted);
-  padding-top: 6px;
+
+
+/* --- Region list behind a dropdown (closed by default) --- */
+.region-dropdown {
+  margin-top: 14px;
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
 }
 
-.map-selected b {
-  color: var(--fir-strong);
+.region-dropdown-toggle {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.region-dropdown-chevron {
+  color: var(--ink-muted);
+  font-size: 15px;
+  transition: transform 0.2s ease;
+}
+
+.region-dropdown-chevron.open {
+  transform: rotate(180deg);
+}
+
+.region-dropdown .region-groups {
+  margin-top: 0;
+  padding: 2px 16px 18px;
 }
