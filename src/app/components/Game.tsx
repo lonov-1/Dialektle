@@ -157,15 +157,23 @@ function outlinePoints(country: Country): string {
 }
 
 /* Pins sit on the geographic centre of each region (REGIONS in game.ts).
-   Only four display nudges remain, where the true centre would overlap a
-   neighbour pin or sit exactly on the simplified outline: Basel and
-   Schaffhausen on the border line, Appenzell inside St. Gallen. Game
-   coordinates — and with them distance/direction feedback — are unchanged. */
+   A few display nudges remain, where the true centre would overlap a
+   neighbour pin or sit on (Salzburg: just outside) the simplified
+   outline — those pins move minimally into their own country: Vorarlberg
+   and Salzburg into Austria, Baden and Saarland away from the western
+   border, Basel/Schaffhausen/Thurgau off the northern Swiss border,
+   Appenzell inside St. Gallen. Game coordinates — and with them
+   distance/direction feedback — are unchanged. */
 const PIN_POSITIONS: Record<string, LatLon> = {
-  basel: [47.52, 7.63],
-  schaffhausen: [47.64, 8.6],
+  baden: [48.55, 8.3],
+  saarland: [49.38, 7.08],
+  basel: [47.5, 7.7],
+  schaffhausen: [47.58, 8.6],
+  thurgau: [47.52, 9.05],
   "st-gallen": [47.15, 9.22],
   appenzell: [47.4, 9.48],
+  vorarlberg: [47.3, 10.05],
+  salzburg: [47.52, 13.38],
 };
 
 interface MapProps {
@@ -232,16 +240,16 @@ function AtlasMap({ guesses, selected, onSelect }: MapProps) {
             <g
               key={region.id}
               className={`region-pin${guessed ? " guessed" : ""}${isSelected ? " selected" : ""}`}
-              onClick={() => !guessed && onSelect(region.id)}
+              onClick={() => onSelect(region.id)}
               onKeyDown={(event) => {
-                if (!guessed && (event.key === "Enter" || event.key === " ")) {
+                if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
                   onSelect(region.id);
                 }
               }}
               role="button"
-              tabIndex={guessed ? -1 : 0}
-              aria-label={region.name}
+              tabIndex={0}
+              aria-label={guessed ? `${region.name} (bereits geraten)` : region.name}
               aria-pressed={isSelected}
             >
               <title>{region.name}</title>
@@ -560,8 +568,7 @@ export default function Game() {
                         <button
                           key={region.id}
                           type="button"
-                          className={`chip${selected === region.id ? " selected" : ""}`}
-                          disabled={guesses.includes(region.id)}
+                          className={`chip${selected === region.id ? " selected" : ""}${guesses.includes(region.id) ? " guessed" : ""}`}
                           onClick={() => setSelected(region.id)}
                           aria-pressed={selected === region.id}
                         >
@@ -576,8 +583,17 @@ export default function Game() {
           </div>
 
           <div className="guess-bar">
-            <button type="button" className="guess-btn" disabled={!selected} onClick={submitGuess}>
-              {selected ? `Tipp abgeben: ${regionById(selected).name}` : "Region wählen"}
+            <button
+              type="button"
+              className="guess-btn"
+              disabled={!selected || guesses.includes(selected)}
+              onClick={submitGuess}
+            >
+              {selected
+                ? guesses.includes(selected)
+                  ? `Bereits geraten: ${regionById(selected).name}`
+                  : `Tipp abgeben: ${regionById(selected).name}`
+                : "Region wählen"}
             </button>
           </div>
         </>

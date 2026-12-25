@@ -328,10 +328,14 @@ button {
   color: #14201a;
 }
 
-.chip:disabled {
-  opacity: 0.38;
-  cursor: default;
+.chip.guessed {
+  opacity: 0.55;
   text-decoration: line-through;
+}
+
+.chip.guessed.selected {
+  opacity: 1;
+  text-decoration: none;
 }
 
 .guess-bar {
@@ -561,9 +565,14 @@ button {
   outline: none;
 }
 
+/* Guessed pins stay tappable so their name label can be shown again;
+   they only fade back, never become anonymous dead points. */
 .region-pin.guessed {
-  cursor: default;
-  opacity: 0.28;
+  opacity: 0.45;
+}
+
+.region-pin.guessed.selected {
+  opacity: 1;
 }
 
 .pin-hit {
