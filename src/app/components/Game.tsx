@@ -57,32 +57,38 @@ function save(key: string, value: unknown) {
 }
 
 
-/* ---- Atlas map: quiet region areas instead of pins ----
-   Each region is a soft area (Voronoi cell around its centre, clipped to
-   the country outline, corners rounded) on a paper ground. Switzerland
-   gets a magnified inset, like in a printed atlas, so its many small
-   cantons stay calm and tappable. */
-const MAP_W = 520;
-const MAP_H = 540;
+/* ---- One quiet DACH map: country surfaces + small region pins ----
+   No region/Bundesland areas are drawn and there is no separate
+   Switzerland inset. Neighbouring countries are omitted; the map ground
+   itself is one continuous paper surface, so no white gaps appear. */
+const MAP_W = 500;
+const MAP_H = 560;
 
 type Pt = [number, number];
+type LatLon = [number, number];
 
-function makeProjector(lonMin: number, lonMax: number, latMin: number, latMax: number, w: number, h: number) {
-  return (lat: number, lon: number): Pt => [
-    ((lon - lonMin) / (lonMax - lonMin)) * w,
-    ((latMax - lat) / (latMax - latMin)) * h,
+/** Fit DACH into the frame with a latitude correction, so the countries
+ *  keep their real proportions and fill the single map surface. */
+function projectMain(lat: number, lon: number): Pt {
+  const lonMin = 5.55;
+  const lonMax = 17.45;
+  const latMin = 45.65;
+  const latMax = 55.2;
+  const lonScale = Math.cos((50.4 * Math.PI) / 180);
+  const scale = Math.min(
+    MAP_W / ((lonMax - lonMin) * lonScale),
+    MAP_H / (latMax - latMin),
+  );
+  const drawnW = (lonMax - lonMin) * lonScale * scale;
+  const drawnH = (latMax - latMin) * scale;
+  return [
+    (MAP_W - drawnW) / 2 + (lon - lonMin) * lonScale * scale,
+    (MAP_H - drawnH) / 2 + (latMax - lat) * scale,
   ];
 }
 
-const projectMain = makeProjector(5.45, 17.55, 45.65, 55.15, MAP_W, MAP_H);
-const INSET_W = 250;
-const INSET_H = 178;
-const projectInset = makeProjector(5.75, 10.65, 45.75, 47.95, INSET_W, INSET_H);
-
-/* Simplified outlines with shared borders: neighbouring countries use the
-   exact same border points, so no white seams open up between them. */
-type LatLon = [number, number];
-
+/* Simplified outlines with shared borders: neighbouring DACH countries
+   use the exact same border points, so no seams open up between them. */
 const DE_AT_BORDER: LatLon[] = [
   [47.55, 9.68], [47.42, 10.15], [47.57, 10.7], [47.42, 11.27],
   [47.58, 12.17], [47.72, 12.88], [47.48, 13.05], [47.68, 13.35],
@@ -120,10 +126,6 @@ const CH_SOUTH_BORDER: LatLon[] = [
   [46.05, 8.55], [46.25, 8.95], [46.35, 9.45], [46.45, 10.05],
   [46.65, 10.45],
 ];
-const CZ_NORTH_BORDER: LatLon[] = [
-  [50.9, 14.85], [50.75, 15.35], [50.55, 16.15], [50.2, 16.85],
-  [49.95, 17.55], [49.55, 18.05],
-];
 
 const OUTLINES: Record<Country, LatLon[]> = {
   DE: [
@@ -150,105 +152,42 @@ const OUTLINES: Record<Country, LatLon[]> = {
   ],
 };
 
-/* Neighbouring land as a quiet paper surface, so Czechia/Poland and the
-   other surroundings do not read as empty white space. */
-const NEIGHBOURS: { name: string; points: LatLon[]; label?: LatLon }[] = [
-  {
-    name: "Tschechien",
-    label: [49.72, 15.3],
-    points: [
-      ...DE_CZ_BORDER,
-      ...CZ_NORTH_BORDER.slice(1),
-      [48.95, 17.85], [48.15, 17.05],
-      ...[...AT_CZ_BORDER].reverse().slice(1),
-    ],
-  },
-  {
-    name: "Polen",
-    label: [52.55, 16.25],
-    points: [
-      [53.95, 14.25], [53.65, 14.55], [52.85, 14.55], [52.35, 14.55],
-      [51.15, 15.0], [50.9, 14.85],
-      ...CZ_NORTH_BORDER.slice(1),
-      [54.65, 18.05], [54.55, 16.8], [54.35, 15.5],
-    ],
-  },
-  {
-    name: "Frankreich",
-    label: [48.55, 6.02],
-    points: [
-      [53.65, 6.75], [53.35, 5.45], [45.65, 5.45], [46.42, 6.15],
-      [46.52, 6.63], [47.0, 6.93], [47.14, 7.25], [47.36, 7.34], [47.59, 7.59],
-      ...DE_WEST_BORDER.slice(1),
-    ],
-  },
-  {
-    name: "Italien",
-    label: [45.92, 11.7],
-    points: [
-      ...CH_SOUTH_BORDER,
-      ...AT_SOUTH_BORDER.slice(1),
-      [48.7, 17.55], [45.65, 17.55], [45.65, 5.45],
-    ],
-  },
-];
-
-function outlinePoints(country: Country, project: (lat: number, lon: number) => Pt): string {
-  return OUTLINES[country].map(([lat, lon]) => project(lat, lon).join(",")).join(" ");
+function outlinePoints(country: Country): string {
+  return OUTLINES[country].map(([lat, lon]) => projectMain(lat, lon).join(",")).join(" ");
 }
 
-function pointsOf(points: LatLon[], project: (lat: number, lon: number) => Pt): string {
-  return points.map(([lat, lon]) => project(lat, lon).join(",")).join(" ");
-}
-
-/** Voronoi cell of points[i] within the bbox, via half-plane clipping. */
-function voronoiCell(points: Pt[], i: number, w: number, h: number): Pt[] {
-  let poly: Pt[] = [[-40, -40], [w + 40, -40], [w + 40, h + 40], [-40, h + 40]];
-  const [px, py] = points[i];
-  for (let j = 0; j < points.length; j++) {
-    if (j === i) continue;
-    const [qx, qy] = points[j];
-    const mx = (px + qx) / 2;
-    const my = (py + qy) / 2;
-    const dx = qx - px;
-    const dy = qy - py;
-    const next: Pt[] = [];
-    for (let k = 0; k < poly.length; k++) {
-      const a = poly[k];
-      const b = poly[(k + 1) % poly.length];
-      const da = (a[0] - mx) * dx + (a[1] - my) * dy;
-      const db = (b[0] - mx) * dx + (b[1] - my) * dy;
-      if (da <= 0) next.push(a);
-      if ((da < 0 && db > 0) || (da > 0 && db < 0)) {
-        const t = da / (da - db);
-        next.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
-      }
-    }
-    poly = next;
-    if (poly.length === 0) break;
-  }
-  return poly;
-}
-
-/** Chaikin corner-cutting: turns the sharp cell into a soft, organic area. */
-function soften(poly: Pt[], iterations = 1): Pt[] {
-  let pts = poly;
-  for (let n = 0; n < iterations; n++) {
-    const next: Pt[] = [];
-    for (let k = 0; k < pts.length; k++) {
-      const a = pts[k];
-      const b = pts[(k + 1) % pts.length];
-      next.push([a[0] * 0.94 + b[0] * 0.06, a[1] * 0.94 + b[1] * 0.06]);
-      next.push([a[0] * 0.06 + b[0] * 0.94, a[1] * 0.06 + b[1] * 0.94]);
-    }
-    pts = next;
-  }
-  return pts;
-}
-
-function pathOf(pts: Pt[]): string {
-  return pts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ") + " Z";
-}
+/* Display positions only: close pins (above all in Switzerland) are
+   nudged apart so the single map stays calm. Game coordinates in
+   REGIONS — and with them distance/direction feedback — are unchanged. */
+const PIN_POSITIONS: Record<string, LatLon> = {
+  berlin: [52.62, 13.62],
+  brandenburg: [52.22, 12.72],
+  westfalen: [52.08, 7.58],
+  ruhrgebiet: [51.45, 7.05],
+  "rheinland-koeln": [50.78, 6.72],
+  saarland: [49.38, 7.08],
+  pfalz: [49.45, 7.98],
+  baden: [48.52, 8.02],
+  schwaben: [48.32, 9.78],
+  basel: [47.5, 7.48],
+  solothurn: [47.2, 7.52],
+  aargau: [47.47, 8.02],
+  zuerich: [47.33, 8.64],
+  schaffhausen: [47.6, 8.7],
+  thurgau: [47.64, 9.18],
+  "st-gallen": [47.12, 9.32],
+  appenzell: [47.47, 9.58],
+  glarus: [46.93, 9.02],
+  luzern: [47.0, 8.22],
+  bern: [46.86, 7.36],
+  wallis: [46.16, 7.62],
+  graubuenden: [46.6, 9.68],
+  vorarlberg: [47.22, 9.92],
+  wien: [48.3, 16.52],
+  niederoesterreich: [48.34, 15.42],
+  burgenland: [47.32, 16.68],
+  salzburg: [47.68, 13.28],
+};
 
 interface MapProps {
   guesses: string[];
@@ -256,106 +195,101 @@ interface MapProps {
   onSelect: (id: string) => void;
 }
 
-/** Region areas of one country, clipped to its outline. */
-function CountryAreas({ country, project, w, h, clipId, guesses, selected, onSelect }: {
-  country: Country;
-  project: (lat: number, lon: number) => Pt;
-  w: number;
-  h: number;
-  clipId: string;
-} & MapProps) {
-  const regions = REGIONS.filter((r) => r.country === country);
-  const points = regions.map((r) => project(r.lat, r.lon));
-  return (
-    <>
-      <defs>
-        <clipPath id={clipId}>
-          <polygon points={outlinePoints(country, project)} />
-        </clipPath>
-      </defs>
-      <g clipPath={`url(#${clipId})`}>
-        <polygon points={outlinePoints(country, project)} fill="var(--paper-card)" fillOpacity={0.92} />
-        {regions.map((region, i) => {
-          const cell = voronoiCell(points, i, w, h);
-          const guessed = guesses.includes(region.id);
-          const isSelected = selected === region.id;
-          const tint = 0.09 + ((i * 37) % 5) * 0.022;
-          return (
-            <g key={region.id}>
-              <path
-                d={pathOf(soften(cell))}
-                className={`region-area${guessed ? " guessed" : ""}${isSelected ? " selected" : ""}`}
-                fill={isSelected ? "var(--fir)" : COUNTRY_COLOR[country]}
-                fillOpacity={isSelected ? 0.5 : guessed ? 0.05 : tint}
-              />
-              <path
-                d={pathOf(cell)}
-                className="region-hit"
-                onClick={() => !guessed && onSelect(region.id)}
-                role="button"
-                aria-label={region.name}
-                aria-pressed={isSelected}
-              >
-                <title>{region.name}</title>
-              </path>
-              {guessed && (
-                <text x={points[i][0]} y={points[i][1] + 4} textAnchor="middle" className="region-cross">×</text>
-              )}
-            </g>
-          );
-        })}
-      </g>
-      <polygon
-        points={outlinePoints(country, project)}
-        fill="none"
-        stroke={COUNTRY_COLOR[country]}
-        strokeOpacity={0.55}
-        strokeWidth={1.4}
-        strokeLinejoin="round"
-        pointerEvents="none"
-      />
-    </>
-  );
-}
-
 function AtlasMap({ guesses, selected, onSelect }: MapProps) {
-  const [chX, chY] = projectMain(46.8, 8.2);
+  const selectedRegion = selected ? regionById(selected) : null;
+  const selectedPos = selectedRegion
+    ? projectMain(...(PIN_POSITIONS[selectedRegion.id] ?? [selectedRegion.lat, selectedRegion.lon]))
+    : null;
+  const labelW = selectedRegion ? selectedRegion.name.length * 6.4 + 18 : 0;
+  const labelX = selectedPos
+    ? Math.min(Math.max(selectedPos[0], labelW / 2 + 4), MAP_W - labelW / 2 - 4)
+    : 0;
+  const labelY = selectedPos ? (selectedPos[1] > 42 ? selectedPos[1] - 24 : selectedPos[1] + 30) : 0;
+
   return (
     <div className="map-wrap">
-      <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} width="100%" role="img" aria-label="Karte von Deutschland und Österreich mit Regionsflächen, Schweiz als vergrößerte Detailansicht">
+      <svg
+        viewBox={`0 0 ${MAP_W} ${MAP_H}`}
+        width="100%"
+        role="img"
+        aria-label="Eine Karte von Deutschland, Österreich und der Schweiz mit kleinen Pins für die 37 Regionen"
+      >
         <defs>
           <filter id="paper-grain">
             <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="noise" />
-            <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.36  0 0 0 0 0.18  0 0 0 0.05 0" />
+            <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.36  0 0 0 0 0.18  0 0 0 0.04 0" />
           </filter>
         </defs>
-        <rect x={0} y={0} width={MAP_W} height={MAP_H} className="map-sea" />
-        {NEIGHBOURS.map((neighbour) => (
-          <polygon key={neighbour.name} points={pointsOf(neighbour.points, projectMain)} className="neighbour-land" />
+
+        {/* One continuous paper ground — no neighbour countries, no gaps. */}
+        <rect x={0} y={0} width={MAP_W} height={MAP_H} className="map-ground" />
+
+        {(["DE", "CH", "AT"] as Country[]).map((country) => (
+          <polygon
+            key={country}
+            points={outlinePoints(country)}
+            className="country-shape"
+            fill={COUNTRY_COLOR[country]}
+            fillOpacity={0.13}
+            stroke={COUNTRY_COLOR[country]}
+          />
         ))}
-        <CountryAreas country="DE" project={projectMain} w={MAP_W} h={MAP_H} clipId="clip-de" guesses={guesses} selected={selected} onSelect={onSelect} />
-        <CountryAreas country="AT" project={projectMain} w={MAP_W} h={MAP_H} clipId="clip-at" guesses={guesses} selected={selected} onSelect={onSelect} />
-        {/* Switzerland as one quiet area on the main map; cantons live in the inset */}
-        <polygon points={outlinePoints("CH", projectMain)} fill="var(--ch)" fillOpacity={0.08} stroke="var(--ch)" strokeOpacity={0.55} strokeWidth={1.4} strokeLinejoin="round" />
-        {NEIGHBOURS.filter((neighbour) => neighbour.label).map((neighbour) => {
-          const [x, y] = projectMain(neighbour.label![0], neighbour.label![1]);
+
+        <text x={projectMain(52.15, 9.55)[0]} y={projectMain(52.15, 9.55)[1]} className="map-country">
+          Deutschland
+        </text>
+        <text x={projectMain(47.88, 14.72)[0]} y={projectMain(47.88, 14.72)[1]} className="map-country">
+          Österreich
+        </text>
+        <text x={projectMain(46.32, 8.55)[0]} y={projectMain(46.32, 8.55)[1]} className="map-country map-country-small">
+          Schweiz
+        </text>
+
+        {REGIONS.map((region) => {
+          const [x, y] = projectMain(...(PIN_POSITIONS[region.id] ?? [region.lat, region.lon]));
+          const guessed = guesses.includes(region.id);
+          const isSelected = selected === region.id;
           return (
-            <text key={neighbour.name} x={x} y={y} className="neighbour-label">
-              {neighbour.name}
-            </text>
+            <g
+              key={region.id}
+              className={`region-pin${guessed ? " guessed" : ""}${isSelected ? " selected" : ""}`}
+              onClick={() => !guessed && onSelect(region.id)}
+              onKeyDown={(event) => {
+                if (!guessed && (event.key === "Enter" || event.key === " ")) {
+                  event.preventDefault();
+                  onSelect(region.id);
+                }
+              }}
+              role="button"
+              tabIndex={guessed ? -1 : 0}
+              aria-label={region.name}
+              aria-pressed={isSelected}
+            >
+              <title>{region.name}</title>
+              <circle cx={x} cy={y} r={region.country === "CH" ? 11 : 15} className="pin-hit" />
+              {isSelected && <circle cx={x} cy={y} r={10.5} className="pin-ring" />}
+              <circle
+                cx={x}
+                cy={y}
+                r={isSelected ? 6 : 4.2}
+                className="pin-dot"
+                fill={isSelected ? "var(--fir)" : COUNTRY_COLOR[region.country]}
+              />
+            </g>
           );
         })}
-        <text x={chX} y={chY} className="map-country map-country-small">Schweiz</text>
-        <text x={projectMain(52.35, 10.4)[0]} y={projectMain(52.35, 10.4)[1]} className="map-country">Deutschland</text>
-        <text x={projectMain(47.62, 14.35)[0]} y={projectMain(47.62, 14.35)[1]} className="map-country">Österreich</text>
+
+        {selectedRegion && selectedPos && (
+          <g className="pin-label" pointerEvents="none">
+            <rect x={labelX - labelW / 2} y={labelY - 12} width={labelW} height={24} rx={12} className="pin-label-bg" />
+            <text x={labelX} y={labelY + 4} textAnchor="middle" className="pin-label-text">
+              {selectedRegion.name}
+            </text>
+          </g>
+        )}
+
         <rect x={0} y={0} width={MAP_W} height={MAP_H} filter="url(#paper-grain)" pointerEvents="none" />
       </svg>
-      <figure className="map-inset" aria-label="Schweiz, vergrößert">
-        <svg viewBox={`0 0 ${INSET_W} ${INSET_H}`} width="100%" role="img" aria-label="Schweiz vergrößert mit Kantonen">
-          <CountryAreas country="CH" project={projectInset} w={INSET_W} h={INSET_H} clipId="clip-ch" guesses={guesses} selected={selected} onSelect={onSelect} />
-        </svg>
-        <figcaption>Schweiz · vergrößert</figcaption>
-      </figure>
     </div>
   );
 }
