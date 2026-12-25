@@ -26,7 +26,7 @@ export interface GameRegion {
 /** 37 guessable regions: every Austrian Bundesland, finer German dialect
  *  areas and individual Swiss cantons / canton groups. Coordinates are the
  *  geographic centre of each region — they place the map pins and drive the
- *  proximity/direction feedback. */
+ *  proximity feedback. */
 export const REGIONS: GameRegion[] = [
   // Deutschland (15)
   { id: "norden", name: "Norden & Hamburg", country: "DE", lat: 53.6, lon: 9.85 },
@@ -188,7 +188,7 @@ export function dailyWord(dayNumber: number): Word {
   return DAILY_ORDER[idx];
 }
 
-/* ---------- Feedback: proximity + direction ---------- */
+/* ---------- Feedback: proximity only ---------- */
 
 function distanceKm(a: GameRegion, b: GameRegion): number {
   const R = 6371;
@@ -207,15 +207,4 @@ export function proximityLabel(a: GameRegion, b: GameRegion): string {
   if (km <= 180) return "nah";
   if (km <= 350) return "weiter weg";
   return "weit weg";
-}
-
-const ARROWS = ["⬆️", "↗️", "➡️", "↘️", "⬇️", "↙️", "⬅️", "↖️"];
-
-/** Arrow pointing from the guessed region towards the correct region. */
-export function directionArrow(from: GameRegion, to: GameRegion): string {
-  const dLat = to.lat - from.lat;
-  const dLon = (to.lon - from.lon) * Math.cos((from.lat * Math.PI) / 180);
-  const angle = Math.atan2(dLon, dLat); // 0 = north, clockwise
-  const idx = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
-  return ARROWS[idx];
 }

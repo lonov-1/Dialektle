@@ -7,7 +7,6 @@ import {
   WORDS,
   audioPath,
   dailyWord,
-  directionArrow,
   proximityLabel,
   regionById,
   regionIdForWord,
@@ -163,7 +162,7 @@ function outlinePoints(country: Country): string {
    and Salzburg into Austria, Baden and Saarland away from the western
    border, Basel/Schaffhausen/Thurgau off the northern Swiss border,
    Appenzell inside St. Gallen. Game coordinates — and with them
-   proximity/direction feedback — are unchanged. */
+   proximity feedback — are unchanged. */
 const PIN_POSITIONS: Record<string, LatLon> = {
   baden: [48.55, 8.3],
   saarland: [49.38, 7.08],
@@ -590,7 +589,7 @@ export default function Game() {
               <span className="guess-feedback">
                 {correct
                   ? "🎯 Richtig!"
-                  : `${proximityLabel(region, correctRegion)} ${directionArrow(region, correctRegion)}${
+                  : `${proximityLabel(region, correctRegion)}${
                       region.country === word.country ? " · richtiges Land" : ""
                     }`}
               </span>
