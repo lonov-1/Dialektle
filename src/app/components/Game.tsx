@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   COUNTRY_NAMES,
   REGIONS,
-  WORDS,
   audioPath,
   dailyWord,
   proximityLabel,
@@ -12,7 +11,6 @@ import {
   regionIdForWord,
   viennaToday,
   type Country,
-  type Word,
 } from "@/lib/game";
 
 const MAX_GUESSES = 5;
@@ -284,9 +282,7 @@ export default function Game() {
   const { dayNumber } = useMemo(viennaToday, []);
   const todayWord = useMemo(() => dailyWord(dayNumber), [dayNumber]);
 
-  const [mode, setMode] = useState<"daily" | "practice">("daily");
-  const [practiceWord, setPracticeWord] = useState<Word>(() => WORDS[Math.floor(Math.random() * WORDS.length)]);
-  const word = mode === "daily" ? todayWord : practiceWord;
+  const word = todayWord;
   const correctRegionId = regionIdForWord(word);
   const correctRegion = regionById(correctRegionId);
 
@@ -332,9 +328,9 @@ export default function Game() {
 
   /* Persist daily progress. */
   useEffect(() => {
-    if (!restoredRef.current || mode !== "daily") return;
+    if (!restoredRef.current) return;
     save("dialektle-daily", { day: dayNumber, guesses, finished, won } satisfies DailyState);
-  }, [guesses, finished, won, mode, dayNumber]);
+  }, [guesses, finished, won, dayNumber]);
 
   /* After confirming a guess, scroll down to the result rows below the
      map so the player sees the feedback without scrolling manually. */
@@ -352,31 +348,6 @@ export default function Game() {
     setToast(msg);
     window.setTimeout(() => setToast(null), 2600);
   }, []);
-
-  const switchMode = (next: "daily" | "practice") => {
-    if (next === mode) return;
-    stopAudio();
-    setSelected(null);
-    if (next === "practice") {
-      setPracticeWord(WORDS[Math.floor(Math.random() * WORDS.length)]);
-      setGuesses([]);
-    } else {
-      const daily = load<DailyState | null>("dialektle-daily", null);
-      setGuesses(daily && daily.day === dayNumber ? daily.guesses.filter((id) => REGIONS.some((r) => r.id === id)) : []);
-    }
-    setMode(next);
-  };
-
-  const nextPractice = () => {
-    stopAudio();
-    setSelected(null);
-    setGuesses([]);
-    setPracticeWord((prev) => {
-      let next = WORDS[Math.floor(Math.random() * WORDS.length)];
-      while (next.id === prev.id) next = WORDS[Math.floor(Math.random() * WORDS.length)];
-      return next;
-    });
-  };
 
   function stopAudio() {
     audioRef.current?.pause();
@@ -414,7 +385,7 @@ export default function Game() {
     /* Update stats once, when the daily game finishes with this guess. */
     const nowWon = nextGuesses.includes(correctRegionId);
     const nowFinished = nowWon || nextGuesses.length >= MAX_GUESSES;
-    if (mode === "daily" && nowFinished) {
+    if (nowFinished) {
       setStats((prev) => {
         if (prev.lastDay === dayNumber) return prev;
         const streak = nowWon ? (prev.lastDay === dayNumber - 1 ? prev.streak + 1 : 1) : 0;
@@ -437,11 +408,8 @@ export default function Game() {
       return regionById(id).country === word.country ? "🟨" : "⬜";
     });
     const score = won ? `${guesses.length}/${MAX_GUESSES}` : `X/${MAX_GUESSES}`;
-    const base =
-      mode === "daily"
-        ? `Dialektle #${dayNumber} ${score}\n${rows.join("")}\nWo sagt man „${word.word}“?`
-        : `Dialektle Üben ${score}\n${rows.join("")}\nWo sagt man „${word.word}“?`;
-    return mode === "daily" && won
+    const base = `Dialektle #${dayNumber} ${score}\n${rows.join("")}\nWo sagt man „${word.word}“?`;
+    return won
       ? `${base}\nhttps://dialektle.com/?challenge=${guesses.length}&day=${dayNumber}`
       : `${base}\nhttps://dialektle.com`;
   };
@@ -467,7 +435,7 @@ export default function Game() {
   };
 
   const challengeResult =
-    challenge && mode === "daily" && finished
+    challenge && finished
       ? won && guesses.length < challenge.attempts
         ? "🏆 Challenge geschlagen — du warst schneller!"
         : won && guesses.length === challenge.attempts
@@ -477,18 +445,10 @@ export default function Game() {
 
   return (
     <div>
-      <div className="mode-tabs" role="tablist" aria-label="Spielmodus">
-        <button type="button" role="tab" aria-selected={mode === "daily"} className={mode === "daily" ? "active" : ""} onClick={() => switchMode("daily")}>
-          Tageswort
-        </button>
-        <button type="button" role="tab" aria-selected={mode === "practice"} className={mode === "practice" ? "active" : ""} onClick={() => switchMode("practice")}>
-          Üben
-        </button>
-      </div>
 
       <section className="card" aria-label="Tageswort">
         <div className="day-label">
-          {mode === "daily" ? `Dialektle #${dayNumber} · 5 Versuche` : "Üben · 5 Versuche"}
+          {`Dialektle #${dayNumber} · 5 Versuche`}
         </div>
         <div className="word serif">{word.word}</div>
         <div className="gold-rule" />
@@ -498,7 +458,7 @@ export default function Game() {
           </button>
         </div>
         <p className="prompt">Wo sagt man dieses Wort? Tippe eine Region auf der Karte an.</p>
-        {challenge && mode === "daily" && (
+        {challenge && (
           <div className="challenge-banner">
             ⚔️ Freundes-Challenge: Schaffe es in weniger als {challenge.attempts}{" "}
             {challenge.attempts === 1 ? "Versuch" : "Versuchen"}!
@@ -621,12 +581,7 @@ export default function Game() {
           <button type="button" className="share-btn" onClick={share}>
             Ergebnis teilen
           </button>
-          {mode === "practice" && (
-            <button type="button" className="next-btn" onClick={nextPractice}>
-              Nächstes Wort
-            </button>
-          )}
-          {mode === "daily" && <p className="note">Morgen gibt es ein neues Wort. Bis dahin: Üben-Modus!</p>}
+          <p className="note">Morgen gibt es ein neues Wort.</p>
         </section>
       )}
 

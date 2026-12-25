@@ -22,8 +22,8 @@ const faqs = [
     a: "Alle Wörter spricht dieselbe neutrale Stimme, damit der Akzent die Region nicht verrät. Echte Dialekt-Aufnahmen sind für später geplant.",
   },
   {
-    q: "Gibt es einen Üben-Modus?",
-    a: "Ja. Im Üben-Modus gibt es unbegrenzt Zufallswörter, ohne Einfluss auf Serie und Statistik.",
+    q: "Warum gibt es nur ein Wort pro Tag?",
+    a: "Dialektle ist ein Daily Game: Jeden Tag wartet genau ein neues Wort auf dich. So bleibt jedes Wort eine kleine Überraschung – und du kannst dein Ergebnis mit Freunden vergleichen.",
   },
   {
     q: "Wie fordere ich Freunde heraus?",
