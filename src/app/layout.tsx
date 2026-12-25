@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: "%s · Dialektle",
   },
   description:
-    "Jeden Tag ein Dialektwort aus der DACH-Region: anhören, Region raten, in 5 Versuchen lösen. Kostenlos, ohne Download, ohne Konto.",
+    "Jeden Tag ein Dialektwort aus der DACH-Region: Region raten und in 5 Versuchen lösen. Kostenlos, ohne Download, ohne Konto.",
   keywords: ["Dialekt", "Ratespiel", "Daily Game", "Österreich", "Deutschland", "Schweiz", "Mundart", "Wortspiel"],
   alternates: { canonical: "/" },
   openGraph: {
@@ -52,7 +52,7 @@ const jsonLd = {
       name: "Dialektle",
       url: "https://dialektle.com",
       description:
-        "Tägliches Dialekt-Ratespiel: Ein Wort aus Österreich, Deutschland oder der Schweiz anhören und in 5 Versuchen die Herkunftsregion erraten.",
+        "Tägliches Dialekt-Ratespiel: Ein Wort aus Österreich, Deutschland oder der Schweiz lesen und in 5 Versuchen die Herkunftsregion erraten.",
       genre: ["Wortspiel", "Ratespiel"],
       gamePlatform: "Web Browser",
       operatingSystem: "Any",

@@ -20,9 +20,7 @@
     "dev": "next dev",
     "lint": "eslint",
     "start": "next start",
-    "typecheck": "tsc --noEmit",
-    "prebuild": "node scripts/decode-audio.mjs",
-    "predev": "node scripts/decode-audio.mjs"
+    "typecheck": "tsc --noEmit"
   },
   "version": "0.1.0"
 }
