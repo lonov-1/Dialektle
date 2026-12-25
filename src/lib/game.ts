@@ -23,31 +23,49 @@ export interface GameRegion {
   lon: number;
 }
 
-/** 20 guessable regions across the DACH area. */
+/** 37 guessable regions: every Austrian Bundesland, finer German dialect
+ *  areas and individual Swiss cantons / canton groups. */
 export const REGIONS: GameRegion[] = [
-  // Deutschland
-  { id: "norden", name: "Norden & Hamburg", country: "DE", lat: 53.6, lon: 9.9 },
-  { id: "berlin-brandenburg", name: "Berlin & Brandenburg", country: "DE", lat: 52.5, lon: 13.4 },
-  { id: "rheinland-ruhr", name: "Rheinland, Ruhr & Westfalen", country: "DE", lat: 51.3, lon: 7.1 },
-  { id: "sachsen-thueringen", name: "Sachsen & Thüringen", country: "DE", lat: 50.9, lon: 13.0 },
-  { id: "hessen-saar-pfalz", name: "Hessen, Saarland & Pfalz", country: "DE", lat: 49.9, lon: 7.6 },
-  { id: "bayern-franken", name: "Bayern & Franken", country: "DE", lat: 49.0, lon: 11.2 },
-  { id: "schwaben-baden", name: "Schwaben & Baden", country: "DE", lat: 48.6, lon: 9.0 },
-  // Schweiz
+  // Deutschland (15)
+  { id: "norden", name: "Norden & Hamburg", country: "DE", lat: 53.7, lon: 9.7 },
+  { id: "berlin", name: "Berlin", country: "DE", lat: 52.52, lon: 13.4 },
+  { id: "brandenburg", name: "Brandenburg", country: "DE", lat: 52.4, lon: 12.9 },
+  { id: "westfalen", name: "Westfalen", country: "DE", lat: 51.95, lon: 7.65 },
+  { id: "ruhrgebiet", name: "Ruhrgebiet", country: "DE", lat: 51.5, lon: 7.2 },
+  { id: "rheinland-koeln", name: "Rheinland & Köln", country: "DE", lat: 50.85, lon: 6.85 },
+  { id: "sachsen", name: "Sachsen", country: "DE", lat: 51.05, lon: 13.4 },
+  { id: "thueringen", name: "Thüringen", country: "DE", lat: 50.9, lon: 11.05 },
+  { id: "hessen", name: "Hessen", country: "DE", lat: 50.6, lon: 9.0 },
+  { id: "saarland", name: "Saarland", country: "DE", lat: 49.35, lon: 6.95 },
+  { id: "pfalz", name: "Pfalz", country: "DE", lat: 49.35, lon: 7.85 },
+  { id: "franken", name: "Franken", country: "DE", lat: 49.6, lon: 10.9 },
+  { id: "bayern", name: "Bayern", country: "DE", lat: 48.75, lon: 11.55 },
+  { id: "schwaben", name: "Schwaben", country: "DE", lat: 48.45, lon: 9.7 },
+  { id: "baden", name: "Baden", country: "DE", lat: 48.65, lon: 8.25 },
+  // Schweiz (13)
   { id: "basel", name: "Basel", country: "CH", lat: 47.56, lon: 7.59 },
+  { id: "solothurn", name: "Solothurn", country: "CH", lat: 47.3, lon: 7.65 },
+  { id: "aargau", name: "Aargau", country: "CH", lat: 47.4, lon: 8.05 },
   { id: "zuerich", name: "Zürich", country: "CH", lat: 47.37, lon: 8.54 },
-  { id: "ostschweiz", name: "Ostschweiz", country: "CH", lat: 47.4, lon: 9.35 },
-  { id: "zentralschweiz", name: "Zentralschweiz & Mittelland", country: "CH", lat: 47.1, lon: 8.15 },
+  { id: "schaffhausen", name: "Schaffhausen", country: "CH", lat: 47.7, lon: 8.65 },
+  { id: "thurgau", name: "Thurgau", country: "CH", lat: 47.58, lon: 9.1 },
+  { id: "st-gallen", name: "St. Gallen", country: "CH", lat: 47.25, lon: 9.35 },
+  { id: "appenzell", name: "Appenzell", country: "CH", lat: 47.35, lon: 9.45 },
+  { id: "glarus", name: "Glarus", country: "CH", lat: 47.02, lon: 9.05 },
+  { id: "luzern", name: "Luzern & Zentralschweiz", country: "CH", lat: 47.05, lon: 8.3 },
   { id: "bern", name: "Bern", country: "CH", lat: 46.95, lon: 7.45 },
-  { id: "wallis", name: "Wallis", country: "CH", lat: 46.2, lon: 7.6 },
+  { id: "wallis", name: "Wallis", country: "CH", lat: 46.25, lon: 7.65 },
   { id: "graubuenden", name: "Graubünden", country: "CH", lat: 46.65, lon: 9.6 },
-  // Österreich
+  // Österreich (9 Bundesländer)
   { id: "vorarlberg", name: "Vorarlberg", country: "AT", lat: 47.25, lon: 9.9 },
   { id: "tirol", name: "Tirol", country: "AT", lat: 47.25, lon: 11.4 },
-  { id: "ooe-salzburg", name: "Oberösterreich & Salzburg", country: "AT", lat: 47.9, lon: 13.6 },
-  { id: "sued-oesterreich", name: "Kärnten & Steiermark", country: "AT", lat: 46.9, lon: 14.6 },
-  { id: "ost-oesterreich", name: "Niederösterreich & Burgenland", country: "AT", lat: 47.9, lon: 16.2 },
+  { id: "salzburg", name: "Salzburg", country: "AT", lat: 47.55, lon: 13.15 },
+  { id: "oberoesterreich", name: "Oberösterreich", country: "AT", lat: 48.15, lon: 14.0 },
+  { id: "niederoesterreich", name: "Niederösterreich", country: "AT", lat: 48.25, lon: 15.6 },
   { id: "wien", name: "Wien", country: "AT", lat: 48.2, lon: 16.37 },
+  { id: "burgenland", name: "Burgenland", country: "AT", lat: 47.45, lon: 16.5 },
+  { id: "steiermark", name: "Steiermark", country: "AT", lat: 47.25, lon: 15.0 },
+  { id: "kaernten", name: "Kärnten", country: "AT", lat: 46.75, lon: 14.0 },
 ];
 
 export const COUNTRY_NAMES: Record<Country, string> = {
@@ -58,26 +76,36 @@ export const COUNTRY_NAMES: Record<Country, string> = {
 
 export const WORDS = wordsData as Word[];
 
-/** Map a word's exact origin region onto one of the 20 guessable regions. */
+/** Map a word's exact origin region onto one of the 37 guessable regions. */
 export function regionIdForWord(word: Word): string {
   const r = word.region;
   if (word.country === "AT") {
-    if (r === "Wien") return "wien";
-    if (r.startsWith("Niederösterreich") || r.startsWith("Burgenland")) return "ost-oesterreich";
-    if (r.startsWith("Oberösterreich") || r.startsWith("Salzburg")) return "ooe-salzburg";
+    if (r.startsWith("Wien")) return "wien";
+    if (r.startsWith("Niederösterreich")) return "niederoesterreich";
+    if (r.startsWith("Burgenland")) return "burgenland";
+    if (r.startsWith("Oberösterreich")) return "oberoesterreich";
+    if (r.startsWith("Salzburg")) return "salzburg";
     if (r.startsWith("Tirol")) return "tirol";
     if (r.startsWith("Vorarlberg")) return "vorarlberg";
-    return "sued-oesterreich"; // Kärnten, Steiermark
+    if (r.startsWith("Steiermark")) return "steiermark";
+    return "kaernten";
   }
   if (word.country === "DE") {
-    if (r.startsWith("Bayern") || r.startsWith("Franken")) return "bayern-franken";
-    if (r.startsWith("Schwaben") || r.startsWith("Baden")) return "schwaben-baden";
-    if (r.startsWith("Sachsen") || r.startsWith("Thüringen")) return "sachsen-thueringen";
-    if (r.startsWith("Berlin") || r.startsWith("Brandenburg")) return "berlin-brandenburg";
+    if (r.startsWith("Bayern")) return "bayern";
+    if (r.startsWith("Franken")) return "franken";
+    if (r.startsWith("Schwaben")) return "schwaben";
+    if (r.startsWith("Baden")) return "baden";
+    if (r.startsWith("Sachsen")) return "sachsen";
+    if (r.startsWith("Thüringen")) return "thueringen";
+    if (r.startsWith("Berlin")) return "berlin";
+    if (r.startsWith("Brandenburg")) return "brandenburg";
     if (r.startsWith("Norden") || r.startsWith("Hamburg")) return "norden";
-    if (r.includes("Köln") || r.includes("Rheinland") || r.startsWith("Ruhrgebiet") || r.includes("Westfalen"))
-      return "rheinland-ruhr";
-    return "hessen-saar-pfalz"; // Hessen, Saarland, Pfalz
+    if (r.includes("Köln") || r.includes("Rheinland")) return "rheinland-koeln";
+    if (r.startsWith("Ruhrgebiet")) return "ruhrgebiet";
+    if (r.includes("Westfalen")) return "westfalen";
+    if (r.startsWith("Hessen")) return "hessen";
+    if (r.startsWith("Saarland")) return "saarland";
+    return "pfalz";
   }
   // CH
   if (r.startsWith("Zürich")) return "zuerich";
@@ -85,14 +113,14 @@ export function regionIdForWord(word: Word): string {
   if (r.startsWith("Basel")) return "basel";
   if (r.startsWith("Wallis")) return "wallis";
   if (r.startsWith("Graubünden")) return "graubuenden";
-  if (
-    r.startsWith("Appenzell") ||
-    r.startsWith("St. Gallen") ||
-    r.startsWith("Thurgau") ||
-    r.startsWith("Schaffhausen")
-  )
-    return "ostschweiz";
-  return "zentralschweiz"; // Luzern, Glarus, Solothurn, Aargau
+  if (r.startsWith("Appenzell")) return "appenzell";
+  if (r.startsWith("St. Gallen")) return "st-gallen";
+  if (r.startsWith("Thurgau")) return "thurgau";
+  if (r.startsWith("Schaffhausen")) return "schaffhausen";
+  if (r.startsWith("Aargau")) return "aargau";
+  if (r.startsWith("Glarus")) return "glarus";
+  if (r.startsWith("Solothurn")) return "solothurn";
+  return "luzern";
 }
 
 export function regionById(id: string): GameRegion {

@@ -525,3 +525,108 @@ button {
     transition: none !important;
   }
 }
+
+/* --- Map polish + finer regions (37) --- */
+.guesses {
+  scroll-margin-top: 14px;
+}
+
+.map-card {
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(185, 138, 47, 0.07), transparent 65%),
+    var(--paper-card);
+}
+
+.map-graticule {
+  stroke: var(--line);
+  stroke-width: 0.7;
+  stroke-dasharray: 2 5;
+  opacity: 0.55;
+}
+
+.map-country {
+  font-family: Georgia, "Iowan Old Style", serif;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  fill: var(--ink-muted);
+  opacity: 0.5;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.map-country-small {
+  font-size: 11px;
+}
+
+.pin-hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.pin-dot {
+  stroke: var(--paper-card);
+  stroke-width: 1.8;
+  transition: r 0.15s ease;
+}
+
+.pin:hover .pin-dot {
+  stroke: var(--gold);
+}
+
+.pin-ring {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+  opacity: 0.9;
+}
+
+.pin-cross {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--paper-card);
+  stroke: none;
+  pointer-events: none;
+}
+
+.pin.guessed {
+  opacity: 0.55;
+}
+
+.pin-label rect {
+  fill: var(--fir);
+  stroke: var(--gold);
+  stroke-width: 1;
+}
+
+[data-theme="dark"] .pin-label rect {
+  fill: var(--fir-soft);
+}
+
+.pin-label text {
+  font-size: 12px;
+  font-weight: 700;
+  fill: #fdfaf1;
+  stroke: none;
+}
+
+[data-theme="dark"] .pin-label text {
+  fill: var(--ink);
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: center;
+  align-items: center;
+  padding: 6px 4px 2px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.map-legend-count {
+  font-family: Georgia, serif;
+  font-style: italic;
+  color: var(--gold);
+}

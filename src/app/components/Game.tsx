@@ -114,6 +114,8 @@ export default function Game() {
   const [playing, setPlaying] = useState(false);
   const [challenge, setChallenge] = useState<{ attempts: number; day: number } | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const resultRef = useRef<HTMLDivElement | null>(null);
+  const scrollToResultRef = useRef(false);
   const restoredRef = useRef(false);
 
   const finished = guesses.includes(correctRegionId) || guesses.length >= MAX_GUESSES;
@@ -128,7 +130,7 @@ export default function Game() {
     });
     setStats(storedStats);
     const daily = load<DailyState | null>("dialektle-daily", null);
-    if (daily && daily.day === dayNumber) setGuesses(daily.guesses);
+    if (daily && daily.day === dayNumber) setGuesses(daily.guesses.filter((id) => REGIONS.some((r) => r.id === id)));
     restoredRef.current = true;
 
     const params = new URLSearchParams(window.location.search);
@@ -150,6 +152,18 @@ export default function Game() {
     save("dialektle-daily", { day: dayNumber, guesses, finished, won } satisfies DailyState);
   }, [guesses, finished, won, mode, dayNumber]);
 
+  /* After confirming a guess, bring the result/feedback into view so the
+     player does not have to scroll up manually. */
+  useEffect(() => {
+    if (!scrollToResultRef.current) return;
+    scrollToResultRef.current = false;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const t = window.setTimeout(() => {
+      resultRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    }, 60);
+    return () => window.clearTimeout(t);
+  }, [guesses]);
+
   const showToast = useCallback((msg: string) => {
     setToast(msg);
     window.setTimeout(() => setToast(null), 2600);
@@ -164,7 +178,7 @@ export default function Game() {
       setGuesses([]);
     } else {
       const daily = load<DailyState | null>("dialektle-daily", null);
-      setGuesses(daily && daily.day === dayNumber ? daily.guesses : []);
+      setGuesses(daily && daily.day === dayNumber ? daily.guesses.filter((id) => REGIONS.some((r) => r.id === id)) : []);
     }
     setMode(next);
   };
@@ -209,6 +223,7 @@ export default function Game() {
   const submitGuess = () => {
     if (!selected || finished || guesses.includes(selected)) return;
     const nextGuesses = [...guesses, selected];
+    scrollToResultRef.current = true;
     setGuesses(nextGuesses);
     setSelected(null);
 
@@ -308,7 +323,7 @@ export default function Game() {
         )}
       </section>
 
-      <div className="guesses" aria-label="Deine Versuche">
+      <div className="guesses" aria-label="Deine Versuche" ref={resultRef}>
         {Array.from({ length: MAX_GUESSES }, (_, i) => {
           const id = guesses[i];
           if (!id) {
@@ -341,19 +356,39 @@ export default function Game() {
         <>
           <section className="card map-card" aria-label="DACH-Karte">
             <div className="map-title">Karte — Region antippen</div>
-            <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} width="100%" role="img" aria-label="Schematische Karte von Deutschland, Österreich und der Schweiz">
-              {COUNTRY_ORDER.map((c) => (
-                <polygon
-                  key={c}
-                  points={polygon(OUTLINES[c])}
-                  fill={COUNTRY_COLOR[c]}
-                  fillOpacity={0.13}
-                  stroke={COUNTRY_COLOR[c]}
-                  strokeOpacity={0.55}
-                  strokeWidth={1.4}
-                  strokeLinejoin="round"
-                />
-              ))}
+            <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} width="100%" role="img" aria-label="Karte von Deutschland, Österreich und der Schweiz mit 37 Regionen">
+              <defs>
+                <filter id="map-shadow" x="-5%" y="-5%" width="110%" height="110%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" floodOpacity="0.14" />
+                </filter>
+              </defs>
+              {/* subtle graticule */}
+              {[7, 9, 11, 13, 15, 17].map((lon) => {
+                const [x] = project(50, lon);
+                return <line key={`lon-${lon}`} x1={x} y1={8} x2={x} y2={MAP_H - 8} className="map-graticule" />;
+              })}
+              {[47, 49, 51, 53, 55].map((lat) => {
+                const [, y] = project(lat, 10);
+                return <line key={`lat-${lat}`} x1={8} y1={y} x2={MAP_W - 8} y2={y} className="map-graticule" />;
+              })}
+              <g filter="url(#map-shadow)">
+                {COUNTRY_ORDER.map((c) => (
+                  <polygon
+                    key={c}
+                    points={polygon(OUTLINES[c])}
+                    fill={COUNTRY_COLOR[c]}
+                    fillOpacity={0.1}
+                    stroke={COUNTRY_COLOR[c]}
+                    strokeOpacity={0.65}
+                    strokeWidth={1.6}
+                    strokeLinejoin="round"
+                  />
+                ))}
+              </g>
+              {/* country names, quiet serif like an old atlas */}
+              <text x={project(52.2, 10.2)[0]} y={project(52.2, 10.2)[1]} className="map-country">Deutschland</text>
+              <text x={project(47.55, 14.1)[0]} y={project(47.55, 14.1)[1]} className="map-country">Österreich</text>
+              <text x={project(46.75, 8.15)[0]} y={project(46.75, 8.15)[1]} className="map-country map-country-small">Schweiz</text>
               {REGIONS.map((region) => {
                 const [x, y] = project(region.lat, region.lon);
                 const guessed = guesses.includes(region.id);
@@ -361,19 +396,42 @@ export default function Game() {
                 return (
                   <g
                     key={region.id}
-                    className={`pin${guessed ? " guessed" : ""}`}
+                    className={`pin${guessed ? " guessed" : ""}${isSelected ? " selected" : ""}`}
                     onClick={() => !guessed && setSelected(region.id)}
                     role="button"
                     aria-label={region.name}
+                    aria-pressed={isSelected}
                   >
-                    <circle cx={x} cy={y} r={isSelected ? 13 : 10} fill={isSelected ? "var(--gold)" : COUNTRY_COLOR[region.country]} />
-                    <text x={x} y={y - 15} textAnchor="middle">
-                      {region.name.split(" &")[0].split(",")[0]}
-                    </text>
+                    <circle cx={x} cy={y} r={16} className="pin-hit" />
+                    {isSelected && <circle cx={x} cy={y} r={11} className="pin-ring" />}
+                    <circle cx={x} cy={y} r={isSelected ? 6.5 : 5} fill={guessed ? "var(--bad)" : isSelected ? "var(--gold)" : COUNTRY_COLOR[region.country]} className="pin-dot" />
+                    {guessed && (
+                      <text x={x} y={y + 3.5} textAnchor="middle" className="pin-cross">×</text>
+                    )}
                   </g>
                 );
               })}
+              {selected && (() => {
+                const region = regionById(selected);
+                const [x, y] = project(region.lat, region.lon);
+                const label = region.name;
+                const w = Math.max(64, label.length * 6.4 + 18);
+                const lx = Math.min(Math.max(x - w / 2, 4), MAP_W - w - 4);
+                const ly = y > 44 ? y - 40 : y + 16;
+                return (
+                  <g className="pin-label" pointerEvents="none">
+                    <rect x={lx} y={ly} width={w} height={24} rx={12} />
+                    <text x={lx + w / 2} y={ly + 16} textAnchor="middle">{label}</text>
+                  </g>
+                );
+              })()}
             </svg>
+            <div className="map-legend" aria-hidden="true">
+              {COUNTRY_ORDER.map((c) => (
+                <span key={c}><span className="guess-dot" style={{ background: COUNTRY_COLOR[c], display: "inline-block", marginRight: 6 }} />{COUNTRY_NAMES[c]}</span>
+              ))}
+              <span className="map-legend-count">37 Regionen</span>
+            </div>
           </section>
 
           <div className="region-groups">
