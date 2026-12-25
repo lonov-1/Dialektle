@@ -496,28 +496,9 @@ button {
   font-size: 32px;
 }
 
-.pin {
-  cursor: pointer;
-}
 
-.pin circle {
-  stroke: var(--paper-card);
-  stroke-width: 1.6;
-}
 
-.pin text {
-  font-size: 10.5px;
-  fill: var(--ink);
-  font-weight: 600;
-  paint-order: stroke;
-  stroke: var(--paper-card);
-  stroke-width: 3px;
-}
 
-.pin.guessed {
-  opacity: 0.3;
-  cursor: default;
-}
 
 @media (prefers-reduced-motion: reduce) {
   * {
@@ -537,12 +518,6 @@ button {
     var(--paper-card);
 }
 
-.map-graticule {
-  stroke: var(--line);
-  stroke-width: 0.7;
-  stroke-dasharray: 2 5;
-  opacity: 0.55;
-}
 
 .map-country {
   font-family: Georgia, "Iowan Old Style", serif;
@@ -559,61 +534,16 @@ button {
   font-size: 11px;
 }
 
-.pin-hit {
-  fill: transparent;
-  stroke: none;
-}
 
-.pin-dot {
-  stroke: var(--paper-card);
-  stroke-width: 1.8;
-  transition: r 0.15s ease;
-}
 
-.pin:hover .pin-dot {
-  stroke: var(--gold);
-}
 
-.pin-ring {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 2;
-  opacity: 0.9;
-}
 
-.pin-cross {
-  font-size: 11px;
-  font-weight: 700;
-  fill: var(--paper-card);
-  stroke: none;
-  pointer-events: none;
-}
 
-.pin.guessed {
-  opacity: 0.55;
-}
 
-.pin-label rect {
-  fill: var(--fir);
-  stroke: var(--gold);
-  stroke-width: 1;
-}
 
-[data-theme="dark"] .pin-label rect {
-  fill: var(--fir-soft);
-}
+[data-theme="dark"] 
 
-.pin-label text {
-  font-size: 12px;
-  font-weight: 700;
-  fill: #fdfaf1;
-  stroke: none;
-}
-
-[data-theme="dark"] .pin-label text {
-  fill: var(--ink);
-}
-
+[data-theme="dark"] 
 .map-legend {
   display: flex;
   flex-wrap: wrap;
@@ -629,4 +559,71 @@ button {
   font-family: Georgia, serif;
   font-style: italic;
   color: var(--gold);
+}
+
+/* --- Atlas map: quiet region areas, Switzerland inset --- */
+.map-wrap {
+  position: relative;
+}
+
+.region-area {
+  stroke: var(--paper-card);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  transition: fill-opacity 0.18s ease;
+}
+
+.region-area.selected {
+  stroke: var(--gold);
+  stroke-width: 2.4;
+}
+
+.region-area.guessed {
+  stroke: var(--line);
+}
+
+.region-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.region-hit:hover {
+  fill: rgba(185, 138, 47, 0.14);
+}
+
+.region-cross {
+  font-size: 13px;
+  fill: var(--ink-muted);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.map-inset {
+  width: min(80%, 350px);
+  margin: 6px auto 2px;
+  padding: 8px 8px 4px;
+  background: color-mix(in srgb, var(--paper-card) 92%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 8px 22px rgba(80, 64, 32, 0.16);
+}
+
+.map-inset figcaption {
+  text-align: center;
+  font-family: Georgia, "Iowan Old Style", serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--ink-muted);
+  padding: 2px 0 4px;
+}
+
+.map-selected {
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink-muted);
+  padding-top: 6px;
+}
+
+.map-selected b {
+  color: var(--fir-strong);
 }
