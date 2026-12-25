@@ -18,20 +18,10 @@ export default function Imprint() {
       <p>
         Leon Ring
         <br />
-        Thurngasse 19/10
-        <br />
-        1090 Wien
-        <br />
-        Österreich
+        Wien
       </p>
       <p>
         E-Mail: <a href="mailto:leon1992@hotmail.de">leon1992@hotmail.de</a>
-      </p>
-      <p>
-        Website:{" "}
-        <a href="https://dialektle.com" rel="noopener noreferrer">
-          https://dialektle.com
-        </a>
       </p>
       <p>Dies ist ein privates, nicht-kommerzielles Hobbyprojekt ohne Werbung, Sponsoring oder Affiliate-Links.</p>
     </div>
