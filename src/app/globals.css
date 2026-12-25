@@ -166,31 +166,6 @@ button {
   margin: 10px auto 14px;
 }
 
-.listen-row {
-  display: flex;
-  justify-content: center;
-}
-
-.listen-btn {
-  background: var(--fir-soft);
-  border: 1px solid var(--fir);
-  color: var(--fir-strong);
-  border-radius: 999px;
-  height: 46px;
-  padding: 0 22px;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.listen-btn.playing {
-  background: var(--fir);
-  color: #fdfaf1;
-}
-
-[data-theme="dark"] .listen-btn.playing {
-  color: #14201a;
-}
-
 .prompt {
   text-align: center;
   color: var(--ink-muted);

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   COUNTRY_NAMES,
   REGIONS,
-  audioPath,
   dailyWord,
   proximityLabel,
   regionById,
@@ -291,9 +290,7 @@ export default function Game() {
   const [regionsOpen, setRegionsOpen] = useState(false);
   const [stats, setStats] = useState<Stats>({ played: 0, won: 0, streak: 0, bestStreak: 0, lastDay: 0 });
   const [toast, setToast] = useState<string | null>(null);
-  const [playing, setPlaying] = useState(false);
   const [challenge, setChallenge] = useState<{ attempts: number; day: number } | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
   const scrollToResultRef = useRef(false);
   const restoredRef = useRef(false);
@@ -348,32 +345,6 @@ export default function Game() {
     setToast(msg);
     window.setTimeout(() => setToast(null), 2600);
   }, []);
-
-  function stopAudio() {
-    audioRef.current?.pause();
-    setPlaying(false);
-  }
-
-  const toggleAudio = () => {
-    if (playing) {
-      stopAudio();
-      return;
-    }
-    const audio = new Audio(audioPath(word));
-    audioRef.current = audio;
-    audio.onended = () => setPlaying(false);
-    audio.onerror = () => {
-      setPlaying(false);
-      showToast("Audio konnte nicht geladen werden.");
-    };
-    audio
-      .play()
-      .then(() => setPlaying(true))
-      .catch(() => {
-        setPlaying(false);
-        showToast("Audio konnte nicht abgespielt werden.");
-      });
-  };
 
   const submitGuess = () => {
     if (!selected || finished || guesses.includes(selected)) return;
@@ -452,11 +423,6 @@ export default function Game() {
         </div>
         <div className="word serif">{word.word}</div>
         <div className="gold-rule" />
-        <div className="listen-row">
-          <button type="button" className={`listen-btn${playing ? " playing" : ""}`} onClick={toggleAudio} aria-label={playing ? "Aussprache stoppen" : "Wort anhören"}>
-            {playing ? "⏸ Stopp" : "🔊 Anhören"}
-          </button>
-        </div>
         <p className="prompt">Wo sagt man dieses Wort? Tippe eine Region auf der Karte an.</p>
         {challenge && (
           <div className="challenge-banner">

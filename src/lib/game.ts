@@ -131,7 +131,8 @@ export function regionById(id: string): GameRegion {
   return region;
 }
 
-/** Slug used for the audio file of a word, e.g. "hawara", "pfiat-di". */
+/** Slug of a word, e.g. "hawara", "pfiat-di". Kept for the planned
+ * audio files (sources in audio-src/, not shipped yet). */
 export function wordSlug(word: Word): string {
   return word.word
     .toLowerCase()
@@ -143,9 +144,6 @@ export function wordSlug(word: Word): string {
     .replace(/^-+|-+$/g, "");
 }
 
-export function audioPath(word: Word): string {
-  return `/audio/${word.id}-${wordSlug(word)}.mp3`;
-}
 
 /* ---------- Daily word (deterministic, Europe/Vienna) ---------- */
 
