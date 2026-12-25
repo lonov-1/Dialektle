@@ -63,7 +63,7 @@ function save(key: string, value: unknown) {
    gets a magnified inset, like in a printed atlas, so its many small
    cantons stay calm and tappable. */
 const MAP_W = 520;
-const MAP_H = 430;
+const MAP_H = 540;
 
 type Pt = [number, number];
 
@@ -74,36 +74,131 @@ function makeProjector(lonMin: number, lonMax: number, latMin: number, latMax: n
   ];
 }
 
-const projectMain = makeProjector(5.6, 17.4, 45.7, 55.1, MAP_W, MAP_H);
+const projectMain = makeProjector(5.45, 17.55, 45.65, 55.15, MAP_W, MAP_H);
 const INSET_W = 250;
 const INSET_H = 178;
 const projectInset = makeProjector(5.75, 10.65, 45.75, 47.95, INSET_W, INSET_H);
 
-/* Simplified country outlines (schematic, not to scale). */
-const OUTLINES: Record<Country, [number, number][]> = {
+/* Simplified outlines with shared borders: neighbouring countries use the
+   exact same border points, so no white seams open up between them. */
+type LatLon = [number, number];
+
+const DE_AT_BORDER: LatLon[] = [
+  [47.55, 9.68], [47.42, 10.15], [47.57, 10.7], [47.42, 11.27],
+  [47.58, 12.17], [47.72, 12.88], [47.48, 13.05], [47.68, 13.35],
+  [48.57, 13.45],
+];
+const DE_CZ_BORDER: LatLon[] = [
+  [48.57, 13.45], [49.05, 13.25], [49.35, 12.85], [49.75, 12.45],
+  [50.05, 12.15], [50.35, 12.55], [50.75, 13.45], [50.85, 14.05],
+  [50.9, 14.85],
+];
+const AT_CZ_BORDER: LatLon[] = [
+  [48.57, 13.45], [48.78, 14.05], [48.85, 14.65], [48.85, 15.25],
+  [48.75, 15.85], [48.77, 16.0], [48.72, 16.38], [48.7, 16.87],
+  [48.35, 16.95], [48.15, 17.05],
+];
+const CH_DE_BORDER: LatLon[] = [
+  [47.59, 7.59], [47.68, 8.65], [47.65, 9.15], [47.55, 9.68],
+];
+const CH_AT_BORDER: LatLon[] = [
+  [47.55, 9.68], [47.25, 9.85], [47.05, 10.25], [46.65, 10.45],
+];
+const DE_WEST_BORDER: LatLon[] = [
+  [47.59, 7.59], [48.05, 7.85], [48.95, 8.25], [49.25, 7.85],
+  [49.25, 6.95], [49.55, 6.45], [49.85, 6.15], [50.15, 6.05],
+  [50.75, 6.05], [51.85, 6.05], [52.25, 6.65], [52.65, 7.05],
+  [53.65, 6.75],
+];
+const AT_SOUTH_BORDER: LatLon[] = [
+  [46.65, 10.45], [46.83, 10.51], [47.0, 11.5], [46.75, 12.45],
+  [46.62, 13.85], [46.62, 14.65], [46.75, 15.95], [46.85, 16.45],
+  [47.35, 16.85], [47.65, 16.75], [47.95, 16.85], [48.15, 17.05],
+];
+const CH_SOUTH_BORDER: LatLon[] = [
+  [46.42, 6.15], [46.25, 6.85], [45.95, 7.35], [45.98, 7.95],
+  [46.05, 8.55], [46.25, 8.95], [46.35, 9.45], [46.45, 10.05],
+  [46.65, 10.45],
+];
+const CZ_NORTH_BORDER: LatLon[] = [
+  [50.9, 14.85], [50.75, 15.35], [50.55, 16.15], [50.2, 16.85],
+  [49.95, 17.55], [49.55, 18.05],
+];
+
+const OUTLINES: Record<Country, LatLon[]> = {
   DE: [
-    [54.9, 8.7], [54.4, 10.0], [54.1, 12.0], [54.0, 14.2], [53.4, 14.4],
-    [52.8, 14.4], [51.9, 14.8], [51.0, 14.9], [50.8, 14.2], [50.4, 12.5],
-    [49.9, 12.8], [49.0, 13.2], [48.6, 13.7], [47.8, 12.9], [47.6, 11.0],
-    [47.5, 9.7], [47.6, 8.6], [47.6, 7.6], [48.9, 8.2], [49.0, 6.9],
-    [49.5, 6.1], [50.2, 6.0], [50.8, 5.9], [51.8, 6.0], [52.4, 6.8],
-    [53.4, 7.2], [53.6, 8.1], [54.0, 8.7],
+    [53.65, 6.75], [53.55, 7.25], [53.65, 8.1], [53.9, 8.7],
+    [54.9, 8.65], [54.75, 9.55], [54.4, 10.15], [53.95, 10.85],
+    [54.15, 12.1], [54.35, 13.45], [53.95, 14.25], [53.65, 14.55],
+    [52.85, 14.55], [52.35, 14.55], [51.15, 15.0],
+    ...[...DE_CZ_BORDER].reverse(),
+    ...[...DE_AT_BORDER].reverse().slice(1),
+    ...[...CH_DE_BORDER].reverse().slice(1),
+    ...DE_WEST_BORDER.slice(1, -1),
   ],
   CH: [
-    [47.8, 8.6], [47.6, 9.7], [47.3, 10.4], [46.9, 10.4], [46.5, 10.0],
-    [46.4, 9.0], [46.2, 8.9], [46.0, 8.0], [46.0, 7.0], [46.4, 6.8],
-    [46.4, 6.1], [47.0, 6.8], [47.5, 7.4], [47.6, 7.6],
+    ...CH_DE_BORDER,
+    ...CH_AT_BORDER.slice(1),
+    ...[...CH_SOUTH_BORDER].reverse().slice(1),
+    [46.52, 6.63], [47.0, 6.93], [47.14, 7.25], [47.36, 7.34],
   ],
   AT: [
-    [47.6, 9.7], [47.5, 10.4], [47.3, 11.0], [47.6, 12.9], [48.6, 13.7],
-    [48.9, 14.8], [48.8, 15.9], [48.4, 16.9], [48.0, 17.1], [47.6, 16.6],
-    [47.0, 16.4], [46.8, 15.9], [46.6, 14.8], [46.6, 13.7], [46.8, 12.4],
-    [46.9, 11.0], [47.0, 10.2],
+    ...DE_AT_BORDER,
+    ...AT_CZ_BORDER.slice(1),
+    ...[...AT_SOUTH_BORDER].reverse().slice(1),
+    ...[...CH_AT_BORDER].reverse().slice(1, -1),
   ],
 };
 
+/* Neighbouring land as a quiet paper surface, so Czechia/Poland and the
+   other surroundings do not read as empty white space. */
+const NEIGHBOURS: { name: string; points: LatLon[]; label?: LatLon }[] = [
+  {
+    name: "Tschechien",
+    label: [49.72, 15.3],
+    points: [
+      ...DE_CZ_BORDER,
+      ...CZ_NORTH_BORDER.slice(1),
+      [48.95, 17.85], [48.15, 17.05],
+      ...[...AT_CZ_BORDER].reverse().slice(1),
+    ],
+  },
+  {
+    name: "Polen",
+    label: [52.55, 16.25],
+    points: [
+      [53.95, 14.25], [53.65, 14.55], [52.85, 14.55], [52.35, 14.55],
+      [51.15, 15.0], [50.9, 14.85],
+      ...CZ_NORTH_BORDER.slice(1),
+      [54.65, 18.05], [54.55, 16.8], [54.35, 15.5],
+    ],
+  },
+  {
+    name: "Frankreich",
+    label: [48.55, 6.02],
+    points: [
+      [53.65, 6.75], [53.35, 5.45], [45.65, 5.45], [46.42, 6.15],
+      [46.52, 6.63], [47.0, 6.93], [47.14, 7.25], [47.36, 7.34], [47.59, 7.59],
+      ...DE_WEST_BORDER.slice(1),
+    ],
+  },
+  {
+    name: "Italien",
+    label: [45.92, 11.7],
+    points: [
+      ...CH_SOUTH_BORDER,
+      ...AT_SOUTH_BORDER.slice(1),
+      [48.7, 17.55], [45.65, 17.55], [45.65, 5.45],
+    ],
+  },
+];
+
 function outlinePoints(country: Country, project: (lat: number, lon: number) => Pt): string {
   return OUTLINES[country].map(([lat, lon]) => project(lat, lon).join(",")).join(" ");
+}
+
+function pointsOf(points: LatLon[], project: (lat: number, lon: number) => Pt): string {
+  return points.map(([lat, lon]) => project(lat, lon).join(",")).join(" ");
 }
 
 /** Voronoi cell of points[i] within the bbox, via half-plane clipping. */
@@ -136,15 +231,15 @@ function voronoiCell(points: Pt[], i: number, w: number, h: number): Pt[] {
 }
 
 /** Chaikin corner-cutting: turns the sharp cell into a soft, organic area. */
-function soften(poly: Pt[], iterations = 2): Pt[] {
+function soften(poly: Pt[], iterations = 1): Pt[] {
   let pts = poly;
   for (let n = 0; n < iterations; n++) {
     const next: Pt[] = [];
     for (let k = 0; k < pts.length; k++) {
       const a = pts[k];
       const b = pts[(k + 1) % pts.length];
-      next.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]);
-      next.push([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
+      next.push([a[0] * 0.94 + b[0] * 0.06, a[1] * 0.94 + b[1] * 0.06]);
+      next.push([a[0] * 0.06 + b[0] * 0.94, a[1] * 0.06 + b[1] * 0.94]);
     }
     pts = next;
   }
@@ -179,6 +274,7 @@ function CountryAreas({ country, project, w, h, clipId, guesses, selected, onSel
         </clipPath>
       </defs>
       <g clipPath={`url(#${clipId})`}>
+        <polygon points={outlinePoints(country, project)} fill="var(--paper-card)" fillOpacity={0.92} />
         {regions.map((region, i) => {
           const cell = voronoiCell(points, i, w, h);
           const guessed = guesses.includes(region.id);
@@ -233,10 +329,22 @@ function AtlasMap({ guesses, selected, onSelect }: MapProps) {
             <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.36  0 0 0 0 0.18  0 0 0 0.05 0" />
           </filter>
         </defs>
+        <rect x={0} y={0} width={MAP_W} height={MAP_H} className="map-sea" />
+        {NEIGHBOURS.map((neighbour) => (
+          <polygon key={neighbour.name} points={pointsOf(neighbour.points, projectMain)} className="neighbour-land" />
+        ))}
         <CountryAreas country="DE" project={projectMain} w={MAP_W} h={MAP_H} clipId="clip-de" guesses={guesses} selected={selected} onSelect={onSelect} />
         <CountryAreas country="AT" project={projectMain} w={MAP_W} h={MAP_H} clipId="clip-at" guesses={guesses} selected={selected} onSelect={onSelect} />
         {/* Switzerland as one quiet area on the main map; cantons live in the inset */}
         <polygon points={outlinePoints("CH", projectMain)} fill="var(--ch)" fillOpacity={0.08} stroke="var(--ch)" strokeOpacity={0.55} strokeWidth={1.4} strokeLinejoin="round" />
+        {NEIGHBOURS.filter((neighbour) => neighbour.label).map((neighbour) => {
+          const [x, y] = projectMain(neighbour.label![0], neighbour.label![1]);
+          return (
+            <text key={neighbour.name} x={x} y={y} className="neighbour-label">
+              {neighbour.name}
+            </text>
+          );
+        })}
         <text x={chX} y={chY} className="map-country map-country-small">Schweiz</text>
         <text x={projectMain(52.35, 10.4)[0]} y={projectMain(52.35, 10.4)[1]} className="map-country">Deutschland</text>
         <text x={projectMain(47.62, 14.35)[0]} y={projectMain(47.62, 14.35)[1]} className="map-country">Österreich</text>

@@ -19,6 +19,8 @@
   --good: #1f4d3a;
   --mid: #b98a2f;
   --bad: #b0a58e;
+  --neighbour: #e0d2b2;
+  --sea: #dfe7e1;
   --shadow: 0 10px 30px rgba(80, 64, 32, 0.12);
   color-scheme: light;
 }
@@ -41,6 +43,8 @@
   --good: #7fb894;
   --mid: #d9b45c;
   --bad: #6d7263;
+  --neighbour: #2b342c;
+  --sea: #1d2826;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   color-scheme: dark;
 }
@@ -564,6 +568,29 @@ button {
 /* --- Atlas map: quiet region areas, Switzerland inset --- */
 .map-wrap {
   position: relative;
+}
+
+.map-sea {
+  fill: var(--sea);
+}
+
+.neighbour-land {
+  fill: var(--neighbour);
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  opacity: 0.82;
+}
+
+.neighbour-label {
+  font-family: Georgia, "Iowan Old Style", serif;
+  font-size: 11px;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  fill: var(--ink-muted);
+  opacity: 0.45;
+  text-anchor: middle;
+  pointer-events: none;
 }
 
 .region-area {
