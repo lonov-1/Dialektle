@@ -337,8 +337,8 @@ export default function Game() {
     save("dialektle-daily", { day: dayNumber, guesses, finished, won } satisfies DailyState);
   }, [guesses, finished, won, mode, dayNumber]);
 
-  /* After confirming a guess, bring the result/feedback into view so the
-     player does not have to scroll up manually. */
+  /* After confirming a guess, scroll down to the result rows below the
+     map so the player sees the feedback without scrolling manually. */
   useEffect(() => {
     if (!scrollToResultRef.current) return;
     scrollToResultRef.current = false;
@@ -508,35 +508,6 @@ export default function Game() {
         )}
       </section>
 
-      <div className="guesses" aria-label="Deine Versuche" ref={resultRef}>
-        {Array.from({ length: MAX_GUESSES }, (_, i) => {
-          const id = guesses[i];
-          if (!id) {
-            return (
-              <div key={i} className={`guess-row empty${i === guesses.length && !finished ? " active" : ""}`}>
-                <span className="guess-name">Versuch {i + 1}</span>
-                <span className="guess-feedback">—</span>
-              </div>
-            );
-          }
-          const region = regionById(id);
-          const correct = id === correctRegionId;
-          return (
-            <div key={i} className="guess-row">
-              <span className="guess-dot" style={{ background: correct ? "var(--good)" : COUNTRY_COLOR[region.country] }} />
-              <span className="guess-name">{region.name}</span>
-              <span className="guess-feedback">
-                {correct
-                  ? "🎯 Richtig!"
-                  : `${distanceKm(region, correctRegion)} km ${directionArrow(region, correctRegion)}${
-                      region.country === word.country ? " · richtiges Land" : ""
-                    }`}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-
       {!finished && (
         <>
           <section className="card map-card" aria-label="DACH-Karte">
@@ -598,6 +569,35 @@ export default function Game() {
           </div>
         </>
       )}
+
+      <div className="guesses" aria-label="Deine Versuche" ref={resultRef}>
+        {Array.from({ length: MAX_GUESSES }, (_, i) => {
+          const id = guesses[i];
+          if (!id) {
+            return (
+              <div key={i} className={`guess-row empty${i === guesses.length && !finished ? " active" : ""}`}>
+                <span className="guess-name">Versuch {i + 1}</span>
+                <span className="guess-feedback">—</span>
+              </div>
+            );
+          }
+          const region = regionById(id);
+          const correct = id === correctRegionId;
+          return (
+            <div key={i} className="guess-row">
+              <span className="guess-dot" style={{ background: correct ? "var(--good)" : COUNTRY_COLOR[region.country] }} />
+              <span className="guess-name">{region.name}</span>
+              <span className="guess-feedback">
+                {correct
+                  ? "🎯 Richtig!"
+                  : `${distanceKm(region, correctRegion)} km ${directionArrow(region, correctRegion)}${
+                      region.country === word.country ? " · richtiges Land" : ""
+                    }`}
+              </span>
+            </div>
+          );
+        })}
+      </div>
 
       {finished && (
         <section className="card reveal" aria-label="Auflösung">
