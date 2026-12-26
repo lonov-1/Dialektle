@@ -165,9 +165,9 @@ export function viennaToday(): { key: string; dayNumber: number } {
 }
 
 /** Seeded shuffle so the daily order is fixed but not the list order. */
-function shuffledWords(): Word[] {
-  const arr = [...WORDS];
-  let seed = 20261225;
+function shuffledWords(words: Word[], seedStart: number): Word[] {
+  const arr = [...words];
+  let seed = seedStart;
   const rand = () => {
     seed = (seed * 1103515245 + 12345) % 2147483648;
     return seed / 2147483648;
@@ -179,14 +179,23 @@ function shuffledWords(): Word[] {
   return arr;
 }
 
-const DAILY_ORDER = shuffledWords();
+/* The first 100 days are frozen: they keep the exact order the game
+   launched with on 25.12.2026, so already played and near days never
+   change retroactively when the database grows. Words added later
+   (id > 100) are shuffled separately and appended after day 100;
+   the full cycle then repeats. Future additions must keep this
+   scheme — never reshuffle the whole list. */
+const DAILY_ORDER = [
+  ...shuffledWords(WORDS.filter((w) => w.id <= 100), 20261225),
+  ...shuffledWords(WORDS.filter((w) => w.id > 100), 20261226),
+];
 
 export function dailyWord(dayNumber: number): Word {
   const idx = (((dayNumber - 1) % DAILY_ORDER.length) + DAILY_ORDER.length) % DAILY_ORDER.length;
   return DAILY_ORDER[idx];
 }
 
-/* ---------- Feedback: proximity, direction arrow from guess 3 ---------- */
+/* ---------- Feedback: proximity + direction arrow ---------- */
 
 function distanceKm(a: GameRegion, b: GameRegion): number {
   const R = 6371;
@@ -219,8 +228,7 @@ const DIRECTIONS = [
 ] as const;
 
 /** Direction from the guessed region `a` to the target region `b`,
- *  in eight compass directions. Shown only from the third guess on,
- *  so the first two guesses stay proximity-only. */
+ *  in eight compass directions. Shown on every wrong guess. */
 export function directionHint(
   a: GameRegion,
   b: GameRegion,

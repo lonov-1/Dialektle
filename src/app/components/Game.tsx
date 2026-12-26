@@ -173,6 +173,17 @@ const PIN_POSITIONS: Record<string, LatLon> = {
   salzburg: [47.52, 13.38],
 };
 
+/* Country names sit in the free areas of each landmass, clear of the
+   pins: Deutschland in the open north-centre, Österreich in the wider
+   east (the west is too narrow), Schweiz in the quiet south below the
+   dense northern cantons. Pure decoration — pointer-events none in
+   CSS, and the pins are drawn after them, so they never block a tap. */
+const COUNTRY_LABELS: { country: Country; lat: number; lon: number }[] = [
+  { country: "DE", lat: 51.85, lon: 10.7 },
+  { country: "AT", lat: 47.7, lon: 15.05 },
+  { country: "CH", lat: 46.54, lon: 8.38 },
+];
+
 interface MapProps {
   guesses: string[];
   selected: string | null;
@@ -219,15 +230,21 @@ function AtlasMap({ guesses, selected, onSelect }: MapProps) {
           />
         ))}
 
-        <text x={projectMain(52.15, 9.55)[0]} y={projectMain(52.15, 9.55)[1]} className="map-country">
-          Deutschland
-        </text>
-        <text x={projectMain(47.88, 14.72)[0]} y={projectMain(47.88, 14.72)[1]} className="map-country">
-          Österreich
-        </text>
-        <text x={projectMain(46.32, 8.55)[0]} y={projectMain(46.32, 8.55)[1]} className="map-country map-country-small">
-          Schweiz
-        </text>
+        {COUNTRY_LABELS.map(({ country, lat, lon }) => {
+          const [x, y] = projectMain(lat, lon);
+          return (
+            <text
+              key={country}
+              x={x}
+              y={y}
+              dominantBaseline="central"
+              aria-hidden="true"
+              className={`map-country map-country-${country.toLowerCase()}`}
+            >
+              {COUNTRY_NAMES[country]}
+            </text>
+          );
+        })}
 
         {REGIONS.map((region) => {
           const [x, y] = projectMain(...(PIN_POSITIONS[region.id] ?? [region.lat, region.lon]));
@@ -405,6 +422,114 @@ function DailyGame({ dayNumber }: { dayNumber: number }) {
     }
   };
 
+  /* Shareable result image (1080×1350, Alpenpapier look), drawn on a
+     canvas in the browser — no server round-trip. Shows the word and
+     the guess squares, but deliberately not the answer region, so
+     recipients can still play the same day. */
+  const shareImage = async () => {
+    const W = 1080;
+    const H = 1350;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      showToast("Bild nicht möglich.");
+      return;
+    }
+    ctx.fillStyle = "#f6f0e2";
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#b98a2f";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(36, 36, W - 72, H - 72);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#1f4d3a";
+    ctx.font = "700 92px Georgia, 'Times New Roman', serif";
+    ctx.fillText("Dialektle", W / 2, 210);
+    ctx.fillStyle = "#6f6455";
+    ctx.font = "500 44px system-ui, sans-serif";
+    const score = won ? `${guesses.length}/${MAX_GUESSES}` : `X/${MAX_GUESSES}`;
+    ctx.fillText(`#${dayNumber} · ${score} Versuche`, W / 2, 290);
+    ctx.fillStyle = "#b98a2f";
+    ctx.fillRect(W / 2 - 90, 340, 180, 6);
+    ctx.fillStyle = "#2b2620";
+    ctx.font = "italic 500 46px Georgia, serif";
+    ctx.fillText("Wo sagt man", W / 2, 470);
+    ctx.font = "700 110px Georgia, 'Times New Roman', serif";
+    ctx.fillText(`„${word.word}“?`, W / 2, 600);
+    /* Guess squares: green = right region, gold = right country,
+       pale = wrong country; empty slots stay outlined. */
+    const sq = 118;
+    const gap = 26;
+    const totalW = MAX_GUESSES * sq + (MAX_GUESSES - 1) * gap;
+    const startX = (W - totalW) / 2;
+    const y = 720;
+    for (let i = 0; i < MAX_GUESSES; i++) {
+      const id = guesses[i];
+      const x = startX + i * (sq + gap);
+      if (!id) {
+        ctx.strokeStyle = "#ddd0b4";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(x, y, sq, sq);
+      } else {
+        ctx.fillStyle =
+          id === correctRegionId
+            ? "#1f4d3a"
+            : regionById(id).country === word.country
+              ? "#b98a2f"
+              : "#d8cdb2";
+        ctx.beginPath();
+        ctx.roundRect(x, y, sq, sq, 22);
+        ctx.fill();
+      }
+    }
+    ctx.fillStyle = "#1f4d3a";
+    ctx.font = "700 58px Georgia, serif";
+    ctx.fillText(
+      won
+        ? guesses.length === 1
+          ? "Auf Anhieb!"
+          : guesses.length <= 3
+            ? "Stark!"
+            : "Geschafft!"
+        : "Knapp daneben!",
+      W / 2,
+      1010,
+    );
+    ctx.fillStyle = "#6f6455";
+    ctx.font = "500 42px system-ui, sans-serif";
+    ctx.fillText("Ein Dialektwort pro Tag · 5 Versuche", W / 2, 1110);
+    ctx.fillStyle = "#1f4d3a";
+    ctx.font = "700 56px system-ui, sans-serif";
+    ctx.fillText("dialektle.com", W / 2, 1225);
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/png"),
+    );
+    if (!blob) {
+      showToast("Bild nicht möglich.");
+      return;
+    }
+    const file = new File([blob], `dialektle-${dayNumber}.png`, { type: "image/png" });
+    try {
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], text: shareText() });
+        showToast("Bild geteilt ✓");
+        return;
+      }
+      throw new Error("no file share");
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = file.name;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Bild heruntergeladen ✓");
+    }
+  };
+
   const challengeResult =
     challenge && finished
       ? won && guesses.length < challenge.attempts
@@ -562,6 +687,9 @@ function DailyGame({ dayNumber }: { dayNumber: number }) {
           <p className="note">{word.note}</p>
           <button type="button" className="share-btn" onClick={share}>
             Ergebnis teilen
+          </button>
+          <button type="button" className="share-btn share-btn-secondary" onClick={shareImage}>
+            Ergebnisbild teilen
           </button>
           <p className="note">Morgen gibt es ein neues Wort.</p>
         </section>
