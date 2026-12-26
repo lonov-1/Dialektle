@@ -5,6 +5,7 @@ import {
   COUNTRY_NAMES,
   REGIONS,
   dailyWord,
+  directionHint,
   proximityLabel,
   regionById,
   regionIdForWord,
@@ -507,16 +508,33 @@ function DailyGame({ dayNumber }: { dayNumber: number }) {
           }
           const region = regionById(id);
           const correct = id === correctRegionId;
+          /* Direction arrow only from the third guess on (rows 3–5);
+             guesses 1 and 2 stay proximity-only. */
+          const direction = !correct && i >= 2 ? directionHint(region, correctRegion) : null;
           return (
             <div key={i} className="guess-row">
               <span className="guess-dot" style={{ background: correct ? "var(--good)" : COUNTRY_COLOR[region.country] }} />
               <span className="guess-name">{region.name}</span>
               <span className="guess-feedback">
-                {correct
-                  ? "🎯 Richtig!"
-                  : `${proximityLabel(region, correctRegion)}${
+                {correct ? (
+                  "🎯 Richtig!"
+                ) : (
+                  <>
+                    {`${proximityLabel(region, correctRegion)}${
                       region.country === word.country ? " · richtiges Land" : ""
                     }`}
+                    {direction && (
+                      <span
+                        className="guess-direction"
+                        role="img"
+                        aria-label={`Richtung: ${direction.label}`}
+                        title={`Richtung: ${direction.label}`}
+                      >
+                        {` ${direction.arrow}`}
+                      </span>
+                    )}
+                  </>
+                )}
               </span>
             </div>
           );

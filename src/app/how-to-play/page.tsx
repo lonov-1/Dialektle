@@ -14,8 +14,8 @@ const faqs = [
     a: "Jeden Tag gibt es ein neues Dialektwort aus Österreich, Deutschland oder der Schweiz. Du hast 5 Versuche, die Herkunftsregion zu erraten – auf der Karte oder in der Regionen-Liste.",
   },
   {
-    q: "Was bedeutet der Nähe-Hinweis?",
-    a: "Nach jedem Tipp siehst du grob, wie nah deine gewählte Region an der richtigen liegt („sehr nah“ bis „weit weg“). „Richtiges Land“ heißt: Das Land stimmt, die Region noch nicht.",
+    q: "Was bedeuten Nähe-Hinweis und Pfeil?",
+    a: "Nach jedem Tipp siehst du grob, wie nah deine gewählte Region an der richtigen liegt („sehr nah“ bis „weit weg“). „Richtiges Land“ heißt: Das Land stimmt, die Region noch nicht. Ab dem dritten Versuch kommt ein Richtungspfeil dazu: Er zeigt von deiner geratenen Region in die Richtung, in der die richtige Region liegt.",
   },
   {
     q: "Kann ich das Wort anhören?",
@@ -58,7 +58,7 @@ export default function HowToPlay() {
       <ol>
         <li>Wort lesen.</li>
         <li>Region auf der Karte antippen oder in der Liste wählen.</li>
-        <li>Tipp abgeben und den Nähe-Hinweis nutzen.</li>
+        <li>Tipp abgeben und den Nähe-Hinweis nutzen – ab Versuch 3 hilft zusätzlich ein Richtungspfeil.</li>
         <li>Am Ende gibt es die Auflösung mit Bedeutung und Beispielsatz.</li>
       </ol>
       <p>
