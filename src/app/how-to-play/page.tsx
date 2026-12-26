@@ -15,7 +15,7 @@ const faqs = [
   },
   {
     q: "Was bedeuten Nähe-Hinweis und Pfeil?",
-    a: "Nach jedem Tipp siehst du grob, wie nah deine gewählte Region an der richtigen liegt („sehr nah“ bis „weit weg“). „Richtiges Land“ heißt: Das Land stimmt, die Region noch nicht. Ab dem dritten Versuch kommt ein Richtungspfeil dazu: Er zeigt von deiner geratenen Region in die Richtung, in der die richtige Region liegt.",
+    a: "Nach jedem Tipp siehst du grob, wie nah deine gewählte Region an der richtigen liegt („sehr nah“ bis „weit weg“). „Richtiges Land“ heißt: Das Land stimmt, die Region noch nicht. Dazu zeigt ein Richtungspfeil von Anfang an, in welcher Richtung die richtige Region von deiner geratenen Region aus liegt.",
   },
   {
     q: "Kann ich das Wort anhören?",
@@ -58,7 +58,7 @@ export default function HowToPlay() {
       <ol>
         <li>Wort lesen.</li>
         <li>Region auf der Karte antippen oder in der Liste wählen.</li>
-        <li>Tipp abgeben und den Nähe-Hinweis nutzen – ab Versuch 3 hilft zusätzlich ein Richtungspfeil.</li>
+        <li>Tipp abgeben und Nähe-Hinweis plus Richtungspfeil nutzen.</li>
         <li>Am Ende gibt es die Auflösung mit Bedeutung und Beispielsatz.</li>
       </ol>
       <p>
