@@ -489,19 +489,40 @@ button {
 }
 
 
+/* Country names like quiet atlas lettering: serif capitals with wide
+   tracking, tinted in each country's colour mixed toward the ink, and
+   a soft paper halo so they stay readable without competing with the
+   pins (which are drawn on top and remain the only tap targets). */
 .map-country {
-  font-family: Georgia, "Iowan Old Style", serif;
-  font-size: 15px;
-  letter-spacing: 0.14em;
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-weight: 600;
   text-transform: uppercase;
-  fill: var(--ink-muted);
-  opacity: 0.5;
   text-anchor: middle;
+  opacity: 0.62;
+  paint-order: stroke;
+  stroke: var(--sea);
+  stroke-width: 3px;
+  stroke-linejoin: round;
   pointer-events: none;
+  user-select: none;
 }
 
-.map-country-small {
-  font-size: 11px;
+.map-country-de {
+  font-size: 16px;
+  letter-spacing: 0.24em;
+  fill: color-mix(in srgb, var(--de) 58%, var(--ink-muted));
+}
+
+.map-country-at {
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  fill: color-mix(in srgb, var(--at) 58%, var(--ink-muted));
+}
+
+.map-country-ch {
+  font-size: 11.5px;
+  letter-spacing: 0.2em;
+  fill: color-mix(in srgb, var(--ch) 58%, var(--ink-muted));
 }
 
 

@@ -173,6 +173,17 @@ const PIN_POSITIONS: Record<string, LatLon> = {
   salzburg: [47.52, 13.38],
 };
 
+/* Country names sit in the free areas of each landmass, clear of the
+   pins: Deutschland in the open north-centre, Österreich in the wider
+   east (the west is too narrow), Schweiz in the quiet south below the
+   dense northern cantons. Pure decoration — pointer-events none in
+   CSS, and the pins are drawn after them, so they never block a tap. */
+const COUNTRY_LABELS: { country: Country; lat: number; lon: number }[] = [
+  { country: "DE", lat: 51.85, lon: 10.7 },
+  { country: "AT", lat: 47.7, lon: 15.05 },
+  { country: "CH", lat: 46.54, lon: 8.38 },
+];
+
 interface MapProps {
   guesses: string[];
   selected: string | null;
@@ -219,15 +230,21 @@ function AtlasMap({ guesses, selected, onSelect }: MapProps) {
           />
         ))}
 
-        <text x={projectMain(52.15, 9.55)[0]} y={projectMain(52.15, 9.55)[1]} className="map-country">
-          Deutschland
-        </text>
-        <text x={projectMain(47.88, 14.72)[0]} y={projectMain(47.88, 14.72)[1]} className="map-country">
-          Österreich
-        </text>
-        <text x={projectMain(46.32, 8.55)[0]} y={projectMain(46.32, 8.55)[1]} className="map-country map-country-small">
-          Schweiz
-        </text>
+        {COUNTRY_LABELS.map(({ country, lat, lon }) => {
+          const [x, y] = projectMain(lat, lon);
+          return (
+            <text
+              key={country}
+              x={x}
+              y={y}
+              dominantBaseline="central"
+              aria-hidden="true"
+              className={`map-country map-country-${country.toLowerCase()}`}
+            >
+              {COUNTRY_NAMES[country]}
+            </text>
+          );
+        })}
 
         {REGIONS.map((region) => {
           const [x, y] = projectMain(...(PIN_POSITIONS[region.id] ?? [region.lat, region.lon]));
