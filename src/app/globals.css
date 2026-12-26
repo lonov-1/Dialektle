@@ -386,6 +386,16 @@ button {
   color: #14201a;
 }
 
+.share-btn-secondary {
+  background: transparent;
+  border: 2px solid var(--fir);
+  color: var(--fir);
+}
+
+[data-theme="dark"] .share-btn-secondary {
+  color: var(--fir);
+}
+
 
 .stats {
   display: grid;
