@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   COUNTRY_NAMES,
   REGIONS,
   dailyWord,
+  directionHint,
   proximityLabel,
   regionById,
   regionIdForWord,
@@ -277,8 +278,7 @@ function AtlasMap({ guesses, selected, onSelect }: MapProps) {
   );
 }
 
-export default function Game() {
-  const { dayNumber } = useMemo(viennaToday, []);
+function DailyGame({ dayNumber }: { dayNumber: number }) {
   const todayWord = useMemo(() => dailyWord(dayNumber), [dayNumber]);
 
   const word = todayWord;
@@ -508,16 +508,32 @@ export default function Game() {
           }
           const region = regionById(id);
           const correct = id === correctRegionId;
+          /* Direction arrow on every wrong guess, from the first one on. */
+          const direction = !correct ? directionHint(region, correctRegion) : null;
           return (
             <div key={i} className="guess-row">
               <span className="guess-dot" style={{ background: correct ? "var(--good)" : COUNTRY_COLOR[region.country] }} />
               <span className="guess-name">{region.name}</span>
               <span className="guess-feedback">
-                {correct
-                  ? "🎯 Richtig!"
-                  : `${proximityLabel(region, correctRegion)}${
+                {correct ? (
+                  "🎯 Richtig!"
+                ) : (
+                  <>
+                    {`${proximityLabel(region, correctRegion)}${
                       region.country === word.country ? " · richtiges Land" : ""
                     }`}
+                    {direction && (
+                      <span
+                        className="guess-direction"
+                        role="img"
+                        aria-label={`Richtung: ${direction.label}`}
+                        title={`Richtung: ${direction.label}`}
+                      >
+                        {` ${direction.arrow}`}
+                      </span>
+                    )}
+                  </>
+                )}
               </span>
             </div>
           );
@@ -561,4 +577,40 @@ export default function Game() {
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );
+}
+
+/* Die Tagesnummer wird erst im Browser bestimmt, nie beim Prerendern:
+   Sonst friert das statische HTML das Wort des Build-Tags ein und
+   Crawler bzw. Link-Vorschauen sehen für immer „Dialektle #1“.
+   Der Server-Snapshot ist null, deshalb enthält das ausgelieferte
+   HTML weder Tagesnummer noch Tageswort; direkt nach der Hydration
+   rechnet der Browser das Wiener Datum wie bisher selbst. Der
+   Platzhalter hat dieselbe Karten- und Kartenhöhe, damit nichts springt. */
+const subscribeNever = () => () => {};
+
+export default function Game() {
+  const dayNumber = useSyncExternalStore(
+    subscribeNever,
+    () => viennaToday().dayNumber,
+    () => null,
+  );
+
+  if (dayNumber === null) {
+    return (
+      <div aria-busy="true">
+        <section className="card" aria-label="Tageswort">
+          <div className="day-label">Dialektle · 5 Versuche</div>
+          <div className="word serif" aria-hidden="true">…</div>
+          <div className="gold-rule" />
+          <p className="prompt">Wo sagt man dieses Wort? Tippe eine Region auf der Karte an.</p>
+        </section>
+        <section className="card map-card" aria-label="DACH-Karte">
+          <div className="map-title">Karte — Region antippen</div>
+          <AtlasMap guesses={[]} selected={null} onSelect={() => {}} />
+        </section>
+      </div>
+    );
+  }
+
+  return <DailyGame dayNumber={dayNumber} />;
 }

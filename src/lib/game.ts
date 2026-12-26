@@ -186,7 +186,7 @@ export function dailyWord(dayNumber: number): Word {
   return DAILY_ORDER[idx];
 }
 
-/* ---------- Feedback: proximity only ---------- */
+/* ---------- Feedback: proximity, direction arrow from guess 3 ---------- */
 
 function distanceKm(a: GameRegion, b: GameRegion): number {
   const R = 6371;
@@ -205,4 +205,33 @@ export function proximityLabel(a: GameRegion, b: GameRegion): string {
   if (km <= 180) return "nah";
   if (km <= 350) return "weiter weg";
   return "weit weg";
+}
+
+const DIRECTIONS = [
+  { arrow: "↑", label: "Norden" },
+  { arrow: "↗", label: "Nordosten" },
+  { arrow: "→", label: "Osten" },
+  { arrow: "↘", label: "Südosten" },
+  { arrow: "↓", label: "Süden" },
+  { arrow: "↙", label: "Südwesten" },
+  { arrow: "←", label: "Westen" },
+  { arrow: "↖", label: "Nordwesten" },
+] as const;
+
+/** Direction from the guessed region `a` to the target region `b`,
+ *  in eight compass directions. Shown only from the third guess on,
+ *  so the first two guesses stay proximity-only. */
+export function directionHint(
+  a: GameRegion,
+  b: GameRegion,
+): { arrow: string; label: string } {
+  const lat1 = (a.lat * Math.PI) / 180;
+  const lat2 = (b.lat * Math.PI) / 180;
+  const dLon = ((b.lon - a.lon) * Math.PI) / 180;
+  const y = Math.sin(dLon) * Math.cos(lat2);
+  const x =
+    Math.cos(lat1) * Math.sin(lat2) -
+    Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+  const bearing = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+  return DIRECTIONS[Math.round(bearing / 45) % 8];
 }

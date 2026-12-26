@@ -228,6 +228,12 @@ button {
   white-space: nowrap;
 }
 
+.guess-direction {
+  color: var(--fir);
+  font-size: 17px;
+  font-weight: 700;
+}
+
 .map-card {
   padding: 12px;
   margin-top: 16px;
