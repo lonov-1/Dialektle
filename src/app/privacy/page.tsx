@@ -65,7 +65,7 @@ export default function Privacy() {
         Du hast das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der
         Verarbeitung deiner Daten sowie das Recht, der Verarbeitung aus berechtigtem Interesse
         zu widersprechen. Kontakt:{" "}
-        <a href="mailto:leon1992@hotmail.de">leon1992@hotmail.de</a>
+        <a href="mailto:hallo@dialektle.com">hallo@dialektle.com</a>
       </p>
     </div>
   );
