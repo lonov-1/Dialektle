@@ -139,6 +139,8 @@ button {
   border-radius: 18px;
   box-shadow: var(--shadow);
   padding: 20px;
+  /* Bezugsgroesse fuer die Tageswort-Schrift (cqw unten). */
+  container-type: inline-size;
 }
 
 .day-label {
@@ -153,9 +155,19 @@ button {
   text-align: center;
   font-family: Georgia, "Iowan Old Style", serif;
   font-size: clamp(40px, 11vw, 58px);
+  /* Lange Woerter (bis 16 Zeichen, z. B. „Mohdschegiebschn“,
+     „Transcherlgeld“) bleiben in einer Zeile: Die Schrift schrumpft
+     so weit, dass das Wort in die Kartenbreite passt
+     (--word-chars setzt Game.tsx auf die Zeichenlaenge; 0.62em ist
+     die grosszuegig gerechnete Breite pro Zeichen in Georgia fett).
+     Kurze Woerter behalten die bisherige Groesse. */
+  font-size: min(
+    clamp(40px, 11vw, 58px),
+    calc(100cqw / (var(--word-chars, 8) * 0.62))
+  );
   font-weight: 700;
   margin: 6px 0 4px;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .gold-rule {

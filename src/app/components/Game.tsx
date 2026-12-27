@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import {
   COUNTRY_NAMES,
   REGIONS,
@@ -455,7 +455,14 @@ function DailyGame({ dayNumber }: { dayNumber: number }) {
     ctx.fillStyle = "#2b2620";
     ctx.font = "italic 500 46px Georgia, serif";
     ctx.fillText("Wo sagt man", W / 2, 470);
-    ctx.font = "700 110px Georgia, 'Times New Roman', serif";
+    /* Lange Woerter schrumpfen, damit sie im Bild in einer Zeile
+       innerhalb des Rahmens bleiben. */
+    let wordFontSize = 110;
+    ctx.font = `700 ${wordFontSize}px Georgia, 'Times New Roman', serif`;
+    while (ctx.measureText(`„${word.word}“?`).width > W - 160 && wordFontSize > 40) {
+      wordFontSize -= 4;
+      ctx.font = `700 ${wordFontSize}px Georgia, 'Times New Roman', serif`;
+    }
     ctx.fillText(`„${word.word}“?`, W / 2, 600);
     /* Guess squares: green = right region, gold = right country,
        pale = wrong country; empty slots stay outlined. */
@@ -546,7 +553,12 @@ function DailyGame({ dayNumber }: { dayNumber: number }) {
         <div className="day-label">
           {`Dialektle #${dayNumber} · 5 Versuche`}
         </div>
-        <div className="word serif">{word.word}</div>
+        <div
+          className="word serif"
+          style={{ "--word-chars": word.word.length } as CSSProperties}
+        >
+          {word.word}
+        </div>
         <div className="gold-rule" />
         <p className="prompt">Wo sagt man dieses Wort? Tippe eine Region auf der Karte an.</p>
         {challenge && (
